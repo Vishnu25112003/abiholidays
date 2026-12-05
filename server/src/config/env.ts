@@ -5,6 +5,8 @@ import { z } from 'zod';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(5000),
+  // Proxies in front of the app: 1 behind Render; 2 when the website on Vercel forwards /api to Render.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   // Public address of the website, used in the sitemap (no trailing slash)
   SITE_URL: z.string().url().default('https://abiholidays.in'),

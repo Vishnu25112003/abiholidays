@@ -13,7 +13,8 @@ import seoRoutes from './routes/seo.routes.js';
 
 export const app = express();
 
-app.set('trust proxy', 1);
+// Number of proxies in front of the app (Render = 1; Vercel rewrite + Render = 2) so rate limits see the visitor's IP.
+app.set('trust proxy', env.TRUST_PROXY);
 app.use(
   helmet({
     contentSecurityPolicy: {

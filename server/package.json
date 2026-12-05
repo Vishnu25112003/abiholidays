@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "start": "node dist/server.js",
     "lint": "eslint .",
     "format": "prettier --write src",
@@ -12,7 +12,8 @@
     "prisma:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "typecheck": "tsc -p tsconfig.check.json",
-    "test:smoke": "tsx scripts/smoke-test.ts"
+    "test:smoke": "tsx scripts/smoke-test.ts",
+    "db:deploy": "prisma migrate deploy"
   },
   "type": "module",
   "dependencies": {
@@ -55,5 +56,8 @@
     "@prisma/engines@7.10.1": true,
     "prisma@7.10.1": true
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
 }
