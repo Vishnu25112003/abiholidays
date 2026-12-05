@@ -1,4 +1,4 @@
-// ABI Holidays database schema (see docs/PROJECT_PLAN.md, section 4).
+// ABI Holidays database schema.
 // All prices are stored in INR (whole rupees) and converted for display.
 
 generator client {

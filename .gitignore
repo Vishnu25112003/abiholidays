@@ -25,3 +25,4 @@ Thumbs.db
 # Saved design reference web pages (large; keep images only if needed)
 docs/assets/*_files/
 docs/assets/*.htm
+.neon

@@ -27,9 +27,11 @@ export default function CurrencyConverter({ tone = 'light' }: { tone?: 'light' |
     currency !== base ? currency : (currencies.find((c) => c !== base) ?? base),
   );
 
-  const value = Number(amount.replace(/,/g, ''));
-  const valid = amount.trim() !== '' && Number.isFinite(value) && value >= 0;
-  const result = valid ? convert(value, from, to) : null;
+  // An empty or unreadable amount counts as 0, so the result always shows a number.
+  const parsed = Number(amount.replace(/,/g, ''));
+  const invalid = amount.trim() !== '' && !(Number.isFinite(parsed) && parsed >= 0);
+  const value = amount.trim() === '' || invalid ? 0 : parsed;
+  const result = convert(value, from, to) ?? 0;
   const unit = convert(1, from, to);
   const dark = tone === 'dark';
 
@@ -78,7 +80,7 @@ export default function CurrencyConverter({ tone = 'light' }: { tone?: 'light' |
     <Box>
       <Box aria-live="polite" sx={{ mb: 2.5 }}>
         <Typography sx={{ fontSize: 15, color: dark ? 'rgba(255,255,255,0.75)' : 'text.secondary' }}>
-          {valid ? `${numberFmt(value)} ${currencyName(from)} equals` : 'Enter an amount to convert'}
+          {`${numberFmt(value)} ${currencyName(from)} equals`}
         </Typography>
         <Typography
           component="p"
@@ -91,7 +93,7 @@ export default function CurrencyConverter({ tone = 'light' }: { tone?: 'light' |
             overflowWrap: 'anywhere',
           }}
         >
-          {result != null ? `${numberFmt(result)} ${currencyName(to)}` : '—'}
+          {`${numberFmt(result)} ${currencyName(to)}`}
         </Typography>
       </Box>
 
@@ -102,8 +104,8 @@ export default function CurrencyConverter({ tone = 'light' }: { tone?: 'light' |
         onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,]/g, ''))}
         fullWidth
         slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': 'Amount to convert' } }}
-        error={!valid && amount !== ''}
-        helperText={!valid && amount !== '' ? 'Enter a number, for example 2500' : undefined}
+        error={invalid}
+        helperText={invalid ? 'Enter a number, for example 2500' : undefined}
         sx={{
           mb: 2,
           ...fieldSx,

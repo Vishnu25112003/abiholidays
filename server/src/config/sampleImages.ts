@@ -1,5 +1,5 @@
 // SAMPLE photos used until the client uploads real ones from the admin panel.
-// Files live in client/public/samples (credits and licences in CREDITS.md there).
+// Files live in client/public/samples (freely licensed Wikimedia Commons photos).
 const s = (name: string) => `/samples/${name}.jpg`;
 
 export const sampleImages = {

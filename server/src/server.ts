@@ -6,6 +6,8 @@ import { startExchangeRateJob } from './jobs/exchangeRates.job.js';
 
 const server = app.listen(env.PORT, () => {
   console.log(`ABI Holidays running on http://localhost:${env.PORT}`);
+  // Host only – never log the full connection string (it contains the password).
+  console.log(`Database: ${new URL(env.DATABASE_URL).hostname}`);
   if (!isCloudinaryConfigured) {
     console.warn('Cloudinary keys are not set – image upload is disabled until they are added to .env');
   }

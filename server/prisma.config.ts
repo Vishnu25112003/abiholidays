@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './src/config/loadEnv.js';
 import { defineConfig, env } from 'prisma/config';
 
 export default defineConfig({
@@ -8,6 +8,7 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Migrations need a direct connection; Neon's pooled URL (DATABASE_URL) is used by the running app.
+    url: process.env.DATABASE_URL_UNPOOLED || env('DATABASE_URL'),
   },
 });

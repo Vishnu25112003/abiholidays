@@ -27,18 +27,16 @@ const tabs: { value: ServiceType; label: string; icon: ReactNode }[] = [
 
 function Line({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+    <Box sx={{ display: 'flex', gap: 1.75, alignItems: 'flex-start' }}>
       <Box
         sx={{
           flexShrink: 0,
-          width: 40,
-          height: 40,
-          display: 'grid',
-          placeItems: 'center',
-          bgcolor: 'rgba(255,255,255,0.1)',
-          color: brand.goldLight,
-          borderRadius: 1,
-          '& svg': { fontSize: 20 },
+          width: 28,
+          pt: 0.25,
+          display: 'flex',
+          justifyContent: 'center',
+          color: brand.gold,
+          '& svg': { fontSize: 26 },
         }}
       >
         {icon}

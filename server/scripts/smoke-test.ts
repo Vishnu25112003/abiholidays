@@ -2,7 +2,7 @@
  * API smoke test: calls every endpoint against a running server and cleans up
  * whatever it creates. Usage (server running): npm run test:smoke
  */
-import 'dotenv/config';
+import '../src/config/loadEnv.js';
 
 const BASE = process.env.SMOKE_BASE_URL ?? `http://localhost:${process.env.PORT ?? 5000}/api`;
 let cookie = '';

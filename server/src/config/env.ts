@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './loadEnv.js';
 import { z } from 'zod';
 
 // Validates environment variables once at startup so a missing value fails fast.
