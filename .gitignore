@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+
+# Environment files (secrets)
+.env
+.env.*
+!.env.example
+
+# Prisma generated client
+server/src/generated/
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Saved design reference web pages (large; keep images only if needed)
+docs/assets/*_files/
+docs/assets/*.htm

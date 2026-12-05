@@ -1,0 +1,50 @@
+html {
+  scroll-behavior: smooth;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Browser surfaces in brand colours */
+::selection {
+  background: #c9a55c;
+  color: #132840;
+}
+
+:root {
+  accent-color: #1f7a8c;
+  caret-color: #1e3a5f;
+  scrollbar-color: #b8bfc8 transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #1f7a8c;
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 0.18em;
+}
+
+/* Keep #section targets clear of the sticky header */
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+body {
+  font-variant-numeric: lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

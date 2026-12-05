@@ -1,0 +1,295 @@
+// ABI Holidays database schema (see docs/PROJECT_PLAN.md, section 4).
+// All prices are stored in INR (whole rupees) and converted for display.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────── Admin ───────────────────────────
+
+model AdminUser {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// ─────────────────────────── Packages ───────────────────────────
+
+model Package {
+  id               Int      @id @default(autoincrement())
+  title            String
+  slug             String   @unique
+  shortDescription String
+  overview         String   @default("") // rich text (HTML)
+  durationDays     Int
+  durationNights   Int
+  startingPrice    Int // INR per person ("From ₹X pp")
+  priceDouble      Int? // INR per person, double sharing
+  priceTriple      Int? // INR per person, triple sharing
+  priceSingle      Int? // INR per person, single occupancy
+  groupSize        String? // e.g. "Standard group of 30"
+  hotelCategory    String? // e.g. "4 Star"
+  mealsInfo        String? // e.g. "9 Breakfasts, 9 Dinners"
+  departureInfo    String? // e.g. "2026 departures"
+  bannerImage      String?
+  bannerPublicId   String? // Cloudinary public id
+  showInHero       Boolean  @default(false) // one of the hero cards
+  isGroupDeparture Boolean  @default(false) // "Featured group departure" section
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  metaTitle        String?
+  metaDescription  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  countries PackageCountry[]
+  days      PackageDay[]
+  listItems PackageListItem[]
+  hotels    PackageHotel[]
+  images    PackageImage[]
+  enquiries Enquiry[]
+
+  @@index([isActive, sortOrder])
+}
+
+model PackageCountry {
+  id          Int     @id @default(autoincrement())
+  packageId   Int
+  countryName String
+  nights      Int
+  sortOrder   Int     @default(0)
+  package     Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
+}
+
+model PackageDay {
+  id          Int     @id @default(autoincrement())
+  packageId   Int
+  dayNumber   Int
+  title       String
+  description String
+  sortOrder   Int     @default(0)
+  package     Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
+}
+
+enum PackageListType {
+  HIGHLIGHT
+  INCLUSION
+  EXCLUSION
+}
+
+model PackageListItem {
+  id        Int             @id @default(autoincrement())
+  packageId Int
+  type      PackageListType
+  text      String
+  sortOrder Int             @default(0)
+  package   Package         @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId, type])
+}
+
+model PackageHotel {
+  id        Int     @id @default(autoincrement())
+  packageId Int
+  city      String
+  hotelName String
+  category  String? // e.g. "4 Star"
+  nights    Int
+  sortOrder Int     @default(0)
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
+}
+
+model PackageImage {
+  id        Int     @id @default(autoincrement())
+  packageId Int
+  url       String
+  publicId  String?
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId])
+}
+
+// ─────────────────────────── Tours ───────────────────────────
+
+model Tour {
+  id               Int      @id @default(autoincrement())
+  title            String
+  slug             String   @unique
+  location         String // city / country
+  shortDescription String
+  description      String   @default("")
+  duration         String? // e.g. "Half day", "Full day"
+  price            Int? // INR, optional
+  image            String?
+  imagePublicId    String?
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  enquiries Enquiry[]
+
+  @@index([isActive, sortOrder])
+}
+
+// ─────────────────────────── Vehicles ───────────────────────────
+
+enum PriceUnit {
+  PER_DAY
+  PER_TRIP
+  PER_KM
+}
+
+model Vehicle {
+  id        Int        @id @default(autoincrement())
+  name      String // e.g. "Toyota Innova Crysta"
+  slug      String     @unique
+  type      String // Sedan / SUV / Van / Tempo Traveller / Bus / Luxury
+  seats     Int
+  luggage   Int        @default(0) // number of bags
+  isAC      Boolean    @default(true)
+  features  String[]   @default([])
+  price     Int? // INR, optional
+  priceUnit PriceUnit?
+  isActive  Boolean    @default(true)
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  images    VehicleImage[]
+  enquiries Enquiry[]
+
+  @@index([isActive, sortOrder])
+}
+
+model VehicleImage {
+  id        Int     @id @default(autoincrement())
+  vehicleId Int
+  url       String
+  publicId  String?
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+}
+
+// ─────────────────────────── Enquiries ───────────────────────────
+
+enum ServiceType {
+  PACKAGE
+  TOUR
+  VEHICLE
+  FLIGHT
+  HOTEL
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  CLOSED
+}
+
+model Enquiry {
+  id            Int           @id @default(autoincrement())
+  fullName      String
+  phone         String
+  email         String?
+  serviceType   ServiceType   @default(GENERAL)
+  destination   String?
+  travelFrom    DateTime?
+  travelTo      DateTime?
+  guests        Int?
+  requirements  String?
+  itemTitle     String? // title of the package/tour/vehicle at the time of enquiry
+  packageId     Int?
+  tourId        Int?
+  vehicleId     Int?
+  currencyShown String? // currency the visitor was viewing
+  status        EnquiryStatus @default(NEW)
+  adminNote     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  package Package? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  tour    Tour?    @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+// ─────────────────────────── Website content ───────────────────────────
+
+// One row per content block: general, hero, about, founder, missionVision,
+// cta, contact, social, footer, sections. `value` is JSON.
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model WhyChooseUsItem {
+  id          Int     @id @default(autoincrement())
+  icon        String // MUI icon name, e.g. "FlightTakeoff"
+  title       String
+  description String
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+}
+
+model Stat {
+  id        Int     @id @default(autoincrement())
+  value     String // e.g. "12+"
+  label     String // e.g. "Years Experience"
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}
+
+model Destination {
+  id        Int     @id @default(autoincrement())
+  name      String  @unique
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+// ─────────────────────────── Currency ───────────────────────────
+
+// Single row (id = 1).
+model CurrencySetting {
+  id                     Int      @id @default(1)
+  baseCurrency           String   @default("INR")
+  enabledCurrencies      String[] @default(["INR", "USD", "AED", "EUR"])
+  defaultDisplayCurrency String   @default("INR")
+  isSelectorEnabled      Boolean  @default(true)
+  isConverterEnabled     Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+}
+
+model ExchangeRate {
+  currencyCode String   @id // e.g. "USD"
+  liveRate     Decimal  @db.Decimal(18, 8) // 1 INR = liveRate units of this currency
+  manualRate   Decimal? @db.Decimal(18, 8)
+  useManual    Boolean  @default(false)
+  source       String   @default("api")
+  fetchedAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
