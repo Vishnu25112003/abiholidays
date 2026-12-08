@@ -1,5 +1,5 @@
 import { prisma } from '../config/prisma.js';
-import { PackageListType, type Prisma } from '../generated/prisma/client.js';
+import { type DestinationCategory, PackageListType, type Prisma } from '../generated/prisma/client.js';
 import { ApiError } from '../utils/ApiError.js';
 import { uniqueSlug } from '../utils/slug.js';
 import type { PackageInput } from '../validators/package.validator.js';
@@ -11,6 +11,10 @@ const fullInclude = {
   listItems: { orderBy: { sortOrder: 'asc' } },
   hotels: { orderBy: { sortOrder: 'asc' } },
   images: { orderBy: { sortOrder: 'asc' } },
+  destinations: {
+    orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    select: { id: true, name: true, slug: true, category: true, region: true },
+  },
 } satisfies Prisma.PackageInclude;
 
 type FullPackage = Prisma.PackageGetPayload<{ include: typeof fullInclude }>;
@@ -27,7 +31,7 @@ function present(p: FullPackage) {
   };
 }
 
-const cardSelect = {
+export const packageCardSelect = {
   id: true,
   title: true,
   slug: true,
@@ -52,21 +56,45 @@ const cardSelect = {
     orderBy: { sortOrder: 'asc' },
     select: { text: true },
   },
+  destinations: {
+    where: { isActive: true },
+    orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    select: { id: true, name: true, slug: true, category: true, region: true },
+  },
 } satisfies Prisma.PackageSelect;
+
+type CardRow = Prisma.PackageGetPayload<{ select: typeof packageCardSelect }>;
+
+/** Card shape for lists: highlights as plain strings. */
+export const toCard = ({ listItems, ...p }: CardRow) => ({ ...p, highlights: listItems.map((i) => i.text) });
 
 // ───────────── Public ─────────────
 
-export async function listPublic(filters: { hero?: boolean; groupDeparture?: boolean }) {
+export async function listPublic(filters: {
+  hero?: boolean;
+  groupDeparture?: boolean;
+  category?: DestinationCategory;
+  destination?: string;
+}) {
   const rows = await prisma.package.findMany({
     where: {
       isActive: true,
       ...(filters.hero !== undefined && { showInHero: filters.hero }),
       ...(filters.groupDeparture !== undefined && { isGroupDeparture: filters.groupDeparture }),
+      ...((filters.category || filters.destination) && {
+        destinations: {
+          some: {
+            isActive: true,
+            ...(filters.category && { category: filters.category }),
+            ...(filters.destination && { slug: filters.destination }),
+          },
+        },
+      }),
     },
     orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
-    select: cardSelect,
+    select: packageCardSelect,
   });
-  return rows.map(({ listItems, ...p }) => ({ ...p, highlights: listItems.map((i) => i.text) }));
+  return rows.map(toCard);
 }
 
 export async function getPublicBySlug(slug: string) {
@@ -84,6 +112,7 @@ export async function listAdmin(search?: string) {
           OR: [
             { title: { contains: search, mode: 'insensitive' } },
             { countries: { some: { countryName: { contains: search, mode: 'insensitive' } } } },
+            { destinations: { some: { name: { contains: search, mode: 'insensitive' } } } },
           ],
         }
       : undefined,
@@ -102,6 +131,10 @@ export async function listAdmin(search?: string) {
       sortOrder: true,
       updatedAt: true,
       countries: { orderBy: { sortOrder: 'asc' }, select: { countryName: true, nights: true } },
+      destinations: {
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        select: { id: true, name: true, slug: true, category: true },
+      },
       _count: { select: { enquiries: true } },
     },
   });
@@ -139,16 +172,38 @@ function nestedCreate(input: PackageInput) {
 }
 
 function scalarData(input: PackageInput) {
-  const { countries, days, highlights, inclusions, exclusions, hotels, images, slug, ...scalars } = input;
+  const {
+    countries,
+    days,
+    highlights,
+    inclusions,
+    exclusions,
+    hotels,
+    images,
+    slug,
+    destinationIds,
+    ...scalars
+  } = input;
   return scalars;
+}
+
+/** Destination links as a relation write. `set` replaces the links; destinations themselves are untouched. */
+async function destinationLinks(ids: number[]) {
+  const unique = [...new Set(ids)];
+  if (unique.length) {
+    const found = await prisma.destination.count({ where: { id: { in: unique } } });
+    if (found !== unique.length) throw new ApiError(400, 'One of the chosen destinations no longer exists');
+  }
+  return unique.map((id) => ({ id }));
 }
 
 const slugExists = (slug: string) => prisma.package.findUnique({ where: { slug }, select: { id: true } });
 
 export async function create(input: PackageInput) {
   const slug = await uniqueSlug(input.slug || input.title, slugExists);
+  const links = await destinationLinks(input.destinationIds ?? []);
   const p = await prisma.package.create({
-    data: { ...scalarData(input), slug, ...nestedCreate(input) },
+    data: { ...scalarData(input), slug, ...nestedCreate(input), destinations: { connect: links } },
     include: fullInclude,
   });
   return present(p);
@@ -162,6 +217,7 @@ export async function update(id: number, input: PackageInput) {
   if (!existing) throw new ApiError(404, 'Package not found');
 
   const slug = await uniqueSlug(input.slug || input.title, slugExists, id);
+  const links = input.destinationIds && (await destinationLinks(input.destinationIds));
 
   // Replace all child rows in one transaction.
   const p = await prisma.$transaction(async (tx) => {
@@ -173,7 +229,12 @@ export async function update(id: number, input: PackageInput) {
     await tx.packageImage.deleteMany({ where: { packageId: id } });
     return tx.package.update({
       where: { id },
-      data: { ...scalarData(input), slug, ...nestedCreate(input) },
+      data: {
+        ...scalarData(input),
+        slug,
+        ...nestedCreate(input),
+        ...(links && { destinations: { set: links } }),
+      },
       include: fullInclude,
     });
   });

@@ -16,12 +16,6 @@ export const statSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
-export const destinationSchema = z.object({
-  name: requiredText(80),
-  sortOrder,
-  isActive: z.boolean().default(true),
-});
-
 export const currencySettingsSchema = z
   .object({
     enabledCurrencies: z

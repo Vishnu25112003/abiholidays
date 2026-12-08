@@ -1,13 +1,14 @@
 import { Alert, Box, Button } from '@mui/material';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { PageLoader } from '@/components/common/Loaders';
 import FloatingWhatsApp from '@/components/layout/FloatingWhatsApp';
 import Footer from '@/components/layout/Footer';
-import Header from '@/components/layout/Header';
+import Header, { HEADER_HEIGHT } from '@/components/layout/Header';
 import { CurrencyProvider } from '@/context/CurrencyContext';
+import { HeroContext } from '@/context/HeroContext';
 import { PublicUiProvider } from '@/context/PublicUiContext';
-import { usePackages, useSite } from '@/hooks/usePublicData';
+import { useSite } from '@/hooks/usePublicData';
 import { brand } from '@/theme/theme';
 
 /** Scrolls to #section links (also across pages) and to the top on page change. */
@@ -33,7 +34,10 @@ function ScrollManager({ ready }: { ready: boolean }) {
 
 export default function PublicLayout() {
   const site = useSite();
-  const packages = usePackages();
+  // Number of dark heroes on screen (0 or 1 in practice). Pages register theirs with useDarkHero().
+  const [heroes, setHeroes] = useState(0);
+  const reportHero = useCallback((delta: 1 | -1) => setHeroes((n) => Math.max(0, n + delta)), []);
+  const overlay = heroes > 0;
 
   if (site.isPending) {
     return <PageLoader />;
@@ -62,13 +66,15 @@ export default function PublicLayout() {
     <CurrencyProvider data={currency}>
       <PublicUiProvider>
         <ScrollManager ready />
-        <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: brand.offWhite }}>
-          <Header settings={settings} />
-          <Box component="main" id="main" sx={{ flex: 1 }}>
+        <HeroContext.Provider value={reportHero}>
+        <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: brand.creamLight }}>
+          <Header settings={settings} overlay={overlay} />
+          <Box component="main" id="main" sx={{ flex: 1, pt: overlay ? 0 : { xs: `${HEADER_HEIGHT.xs}px`, md: `${HEADER_HEIGHT.md}px` } }}>
             <Outlet />
           </Box>
-          <Footer settings={settings} packages={packages.data ?? []} />
+          <Footer settings={settings} />
         </Box>
+        </HeroContext.Provider>
         <FloatingWhatsApp number={settings.contact.whatsapp} siteName={settings.general.siteName} />
       </PublicUiProvider>
     </CurrencyProvider>

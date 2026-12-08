@@ -7,6 +7,8 @@ import { defaultSettings, settingKeys } from '../src/config/defaultSettings.js';
 import { prisma } from '../src/config/prisma.js';
 import { sampleImages } from '../src/config/sampleImages.js';
 import { PackageListType, PriceUnit } from '../src/generated/prisma/client.js';
+import { slugify } from '../src/utils/slug.js';
+import { linkPackageDestinations, seedDemoDestinations } from './demoDestinations.js';
 
 async function seedAdmin() {
   if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD) {
@@ -75,7 +77,9 @@ async function seedLists() {
 
   if ((await prisma.destination.count()) === 0) {
     const names = ['Azerbaijan', 'Georgia', 'Armenia', 'Dubai', 'Singapore', 'Malaysia', 'Bali', 'Thailand'];
-    await prisma.destination.createMany({ data: names.map((name, i) => ({ name, sortOrder: i + 1 })) });
+    await prisma.destination.createMany({
+      data: names.map((name, i) => ({ name, slug: slugify(name), sortOrder: i + 1 })),
+    });
   }
 }
 
@@ -335,6 +339,8 @@ async function main() {
   await seedLists();
   await seedPackages();
   await seedToursAndVehicles();
+  await linkPackageDestinations(prisma);
+  await seedDemoDestinations(prisma);
   console.log('Seed completed.');
 }
 

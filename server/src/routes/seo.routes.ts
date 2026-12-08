@@ -18,11 +18,18 @@ router.get('/sitemap.xml', async (_req, res) => {
     select: { slug: true, updatedAt: true },
     orderBy: { sortOrder: 'asc' },
   });
+  const destinations = await prisma.destination.findMany({
+    where: { isActive: true },
+    select: { slug: true },
+    orderBy: { sortOrder: 'asc' },
+  });
   const urls = [
     { loc: `${base}/`, priority: '1.0' },
+    { loc: `${base}/destinations`, priority: '0.9' },
     { loc: `${base}/packages`, priority: '0.9' },
     { loc: `${base}/tours`, priority: '0.8' },
     { loc: `${base}/vehicles`, priority: '0.8' },
+    ...destinations.map((d) => ({ loc: `${base}/destinations/${d.slug}`, priority: '0.8' })),
     ...packages.map((p) => ({
       loc: `${base}/packages/${p.slug}`,
       lastmod: p.updatedAt.toISOString().slice(0, 10),

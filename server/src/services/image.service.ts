@@ -2,7 +2,7 @@ import type { UploadApiResponse } from 'cloudinary';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 import { ApiError } from '../utils/ApiError.js';
 
-export const uploadFolders = ['packages', 'tours', 'vehicles', 'content', 'general'] as const;
+export const uploadFolders = ['packages', 'destinations', 'tours', 'vehicles', 'content', 'general'] as const;
 export type UploadFolder = (typeof uploadFolders)[number];
 
 function ensureConfigured() {

@@ -41,6 +41,7 @@ export default function VehiclesPage() {
     <ListingLayout
       title={title}
       intro={heading?.intro}
+      eyebrow="Getting around"
       loading={vehicles.isPending}
       skeletonRatio="16 / 10"
       count={list.length}

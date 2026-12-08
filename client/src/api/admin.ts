@@ -2,7 +2,7 @@ import type {
   Admin,
   AdminCurrency,
   Dashboard,
-  Destination,
+  DestinationAdmin,
   Enquiry,
   EnquiryStatus,
   ImageInput,
@@ -43,11 +43,12 @@ export const dashboard = () => get<Dashboard>('/admin/dashboard');
 // ── Packages ──
 export type PackagePayload = Omit<
   PackageDetail,
-  'id' | 'slug' | 'images' | 'countries' | 'days' | 'hotels' | 'sortOrder'
+  'id' | 'slug' | 'images' | 'countries' | 'days' | 'hotels' | 'sortOrder' | 'destinations'
 > & {
   slug?: string | null;
   sortOrder: number;
   images: ImageInput[];
+  destinationIds: number[];
   countries: PackageDetail['countries'];
   days: PackageDetail['days'];
   hotels: PackageDetail['hotels'];
@@ -100,7 +101,17 @@ function listApi<T extends { id: number }>(base: string) {
 }
 export const whyChooseUs = listApi<WhyChooseUsItem>('/admin/why-choose-us');
 export const stats = listApi<Stat>('/admin/stats');
-export const destinations = listApi<Destination>('/admin/destinations');
+
+// ── Destinations ──
+export type DestinationPayload = Omit<DestinationAdmin, 'id' | 'packageCount' | 'slug'> & { slug?: string | null };
+export const destinations = {
+  list: () => get<DestinationAdmin[]>('/admin/destinations'),
+  create: (data: DestinationPayload) => post<DestinationAdmin>('/admin/destinations', data),
+  update: (id: number, data: DestinationPayload) => put<DestinationAdmin>(`/admin/destinations/${id}`, data),
+  patch: (id: number, data: Partial<DestinationPayload>) =>
+    patch<DestinationAdmin>(`/admin/destinations/${id}`, data),
+  remove: (id: number) => del(`/admin/destinations/${id}`),
+};
 
 // ── Website content ──
 export const settings = {
@@ -136,7 +147,7 @@ export const enquiries = {
 };
 
 // ── Images ──
-export type UploadFolder = 'packages' | 'tours' | 'vehicles' | 'content' | 'general';
+export type UploadFolder = 'packages' | 'destinations' | 'tours' | 'vehicles' | 'content' | 'general';
 export async function uploadImages(files: File[], folder: UploadFolder) {
   const form = new FormData();
   files.forEach((f) => form.append('images', f));

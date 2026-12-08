@@ -1,10 +1,26 @@
 import { api } from './client';
-import type { PackageCard, PackageDetail, ServiceType, SiteBundle, Tour, Vehicle } from '@/types';
+import type {
+  Destination,
+  DestinationCategory,
+  DestinationDetail,
+  PackageCard,
+  PackageDetail,
+  ServiceType,
+  SiteBundle,
+  Tour,
+  Vehicle,
+} from '@/types';
 
 export const getSite = () => api.get<SiteBundle>('/site').then((r) => r.data);
 
 export const getPackages = (params?: { hero?: boolean; groupDeparture?: boolean }) =>
   api.get<PackageCard[]>('/packages', { params }).then((r) => r.data);
+
+export const getDestinations = (category?: DestinationCategory) =>
+  api.get<Destination[]>('/destinations', { params: { category } }).then((r) => r.data);
+
+export const getDestination = (slug: string) =>
+  api.get<DestinationDetail>(`/destinations/${slug}`).then((r) => r.data);
 
 export const getPackage = (slug: string) => api.get<PackageDetail>(`/packages/${slug}`).then((r) => r.data);
 

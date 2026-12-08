@@ -7,6 +7,17 @@ export type PackageCountry = { countryName: string; nights: number };
 export type PackageDay = { dayNumber: number; title: string; description: string };
 export type PackageHotel = { city: string; hotelName: string; category?: string | null; nights: number };
 
+export type DestinationCategory = 'INDIA' | 'INTERNATIONAL';
+
+/** A destination as linked from a package. */
+export type DestinationRef = {
+  id: number;
+  name: string;
+  slug: string;
+  category: DestinationCategory;
+  region?: string | null;
+};
+
 export type PackageCard = {
   id: number;
   title: string;
@@ -28,6 +39,7 @@ export type PackageCard = {
   sortOrder: number;
   countries: PackageCountry[];
   highlights: string[];
+  destinations: DestinationRef[];
 };
 
 export type PackageDetail = Omit<PackageCard, 'highlights'> & {
@@ -58,6 +70,7 @@ export type PackageAdminRow = {
   sortOrder: number;
   updatedAt: string;
   countries: PackageCountry[];
+  destinations: DestinationRef[];
   _count: { enquiries: number };
 };
 
@@ -133,7 +146,28 @@ export type WhyChooseUsItem = {
   isActive: boolean;
 };
 export type Stat = { id: number; value: string; label: string; sortOrder: number; isActive: boolean };
-export type Destination = { id: number; name: string; sortOrder: number; isActive: boolean };
+export type Destination = {
+  id: number;
+  name: string;
+  slug: string;
+  category: DestinationCategory;
+  region: string | null;
+  tagline: string | null;
+  description: string;
+  image: string | null;
+  isFeatured: boolean;
+  showInMenu: boolean;
+  sortOrder: number;
+  /** Active packages linked to this destination. */
+  packageCount: number;
+};
+
+export type DestinationDetail = Destination & { packages: PackageCard[] };
+
+export type DestinationAdmin = Destination & {
+  isActive: boolean;
+  imagePublicId: string | null;
+};
 
 export type SiteSettings = {
   general: {

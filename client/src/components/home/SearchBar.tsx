@@ -1,5 +1,5 @@
 import SearchIcon from '@mui/icons-material/Search';
-import { Box, Button, Container, MenuItem, TextField } from '@mui/material';
+import { Box, Button, Container, ListSubheader, MenuItem, TextField } from '@mui/material';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Destination } from '@/types';
@@ -28,6 +28,7 @@ export default function SearchBar({ destinations }: { destinations: Destination[
         onSubmit={submit}
         sx={{
           bgcolor: '#fff',
+          borderRadius: '8px',
           p: { xs: 2, md: 2.5 },
           display: 'grid',
           gap: 2,
@@ -43,11 +44,18 @@ export default function SearchBar({ destinations }: { destinations: Destination[
           onChange={(e) => setDestination(e.target.value)}
         >
           <MenuItem value="">All destinations</MenuItem>
-          {destinations.map((d) => (
-            <MenuItem key={d.id} value={d.name}>
-              {d.name}
-            </MenuItem>
-          ))}
+          {(['INDIA', 'INTERNATIONAL'] as const).flatMap((cat) => {
+            const group = destinations.filter((d) => d.category === cat);
+            if (!group.length) return [];
+            return [
+              <ListSubheader key={cat}>{cat === 'INDIA' ? 'India' : 'International'}</ListSubheader>,
+              ...group.map((d) => (
+                <MenuItem key={d.id} value={d.name} sx={{ pl: 3 }}>
+                  {d.name}
+                </MenuItem>
+              )),
+            ];
+          })}
         </TextField>
         <TextField select label="Trip length" value={length} onChange={(e) => setLength(e.target.value)}>
           {durationOptions.map((o) => (
@@ -62,7 +70,7 @@ export default function SearchBar({ destinations }: { destinations: Destination[
           color="primary"
           size="large"
           startIcon={<SearchIcon />}
-          sx={{ height: 56, px: 4, gridColumn: { sm: '1 / -1', md: 'auto' } }}
+          sx={{ height: 52, px: 4, gridColumn: { sm: '1 / -1', md: 'auto' } }}
         >
           Find packages
         </Button>

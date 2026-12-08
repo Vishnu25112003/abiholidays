@@ -4,8 +4,8 @@ import * as auth from '../controllers/auth.controller.js';
 import { requireAdmin } from '../middlewares/auth.js';
 import { loginLimiter } from '../middlewares/rateLimits.js';
 import { imageUpload } from '../middlewares/upload.js';
-import { destinationService, statService, whyChooseUsService } from '../services/simpleList.service.js';
-import { destinationSchema, statSchema, whyChooseUsSchema } from '../validators/content.validator.js';
+import { statService, whyChooseUsService } from '../services/simpleList.service.js';
+import { statSchema, whyChooseUsSchema } from '../validators/content.validator.js';
 
 const router = Router();
 
@@ -55,7 +55,14 @@ router.delete('/vehicles/:id', a.deleteVehicle);
 // ── Simple lists ──
 router.use('/why-choose-us', a.listRouter(whyChooseUsService, whyChooseUsSchema));
 router.use('/stats', a.listRouter(statService, statSchema));
-router.use('/destinations', a.listRouter(destinationService, destinationSchema));
+
+// ── Destinations (India / International) ──
+router.get('/destinations', a.listDestinations);
+router.post('/destinations', a.createDestination);
+router.get('/destinations/:id', a.getDestination);
+router.put('/destinations/:id', a.updateDestination);
+router.patch('/destinations/:id', a.patchDestination);
+router.delete('/destinations/:id', a.deleteDestination);
 
 // ── Website content ──
 router.get('/settings', a.getAllSettings);

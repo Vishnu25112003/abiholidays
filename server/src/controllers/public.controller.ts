@@ -1,10 +1,11 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import * as currency from '../services/currency.service.js';
+import * as destinationSvc from '../services/destination.service.js';
 import * as enquiries from '../services/enquiry.service.js';
 import * as packages from '../services/package.service.js';
 import * as settings from '../services/settings.service.js';
-import { destinationService, statService, whyChooseUsService } from '../services/simpleList.service.js';
+import { statService, whyChooseUsService } from '../services/simpleList.service.js';
 import * as tours from '../services/tour.service.js';
 import * as vehicles from '../services/vehicle.service.js';
 import { enquirySchema } from '../validators/enquiry.validator.js';
@@ -21,7 +22,7 @@ export const getSite: RequestHandler = async (_req, res) => {
     currency.getPublic(),
     statService.listPublic(),
     whyChooseUsService.listPublic(),
-    destinationService.listPublic(),
+    destinationSvc.listPublic(),
   ]);
   res.json({ settings: content, currency: currencyData, stats, whyChooseUs, destinations });
 };
@@ -31,7 +32,14 @@ export const getSettings: RequestHandler = async (_req, res) => {
 };
 
 export const listPackages: RequestHandler = async (req, res) => {
-  const q = z.object({ hero: boolQuery, groupDeparture: boolQuery }).parse(req.query);
+  const q = z
+    .object({
+      hero: boolQuery,
+      groupDeparture: boolQuery,
+      category: z.string().max(20).optional().transform(destinationSvc.parseCategory),
+      destination: z.string().trim().max(100).optional(),
+    })
+    .parse(req.query);
   res.json(await packages.listPublic(q));
 };
 
@@ -48,8 +56,13 @@ export const listVehicles: RequestHandler = async (_req, res) => {
   res.json(await vehicles.listPublic());
 };
 
-export const listDestinations: RequestHandler = async (_req, res) => {
-  res.json(await destinationService.listPublic());
+export const listDestinations: RequestHandler = async (req, res) => {
+  res.json(await destinationSvc.listPublic(destinationSvc.parseCategory(req.query.category)));
+};
+
+export const getDestination: RequestHandler = async (req, res) => {
+  const { slug } = z.object({ slug: z.string().min(1).max(120) }).parse(req.params);
+  res.json(await destinationSvc.getPublicBySlug(slug));
 };
 
 export const listWhyChooseUs: RequestHandler = async (_req, res) => {

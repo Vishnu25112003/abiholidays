@@ -40,6 +40,8 @@ export default function ToursPage() {
     <ListingLayout
       title={title}
       intro={heading?.intro}
+      eyebrow="Add an experience"
+      image={all.find((t) => t.image)?.image}
       loading={tours.isPending}
       count={list.length}
       noun={['tour', 'tours']}

@@ -30,8 +30,8 @@ export default function NotFoundPage() {
           The link may be old or the trip may no longer be listed. Our current holidays are one click away.
         </Typography>
         <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap', mt: 4 }}>
-          <Button component={RouterLink} to="/packages" variant="contained" color="secondary">
-            See holiday packages
+          <Button component={RouterLink} to="/destinations" variant="contained" color="secondary">
+            Browse destinations
           </Button>
           <Button component={RouterLink} to="/">
             Back to home

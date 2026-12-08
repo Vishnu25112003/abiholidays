@@ -2,12 +2,12 @@ import AcUnitIcon from '@mui/icons-material/AcUnit';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import AirlineSeatReclineNormalIcon from '@mui/icons-material/AirlineSeatReclineNormal';
 import CheckIcon from '@mui/icons-material/Check';
-import EastIcon from '@mui/icons-material/East';
 import LuggageOutlinedIcon from '@mui/icons-material/LuggageOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import { Box, Button, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import CardCarousel from '@/components/common/CardCarousel';
 import Section from '@/components/common/Section';
 import PackageCard from '@/components/packages/PackageCard';
 import { useCurrency } from '@/context/CurrencyContext';
@@ -15,6 +15,12 @@ import { usePublicUi } from '@/context/PublicUiContext';
 import { brand } from '@/theme/theme';
 import type { PackageCard as PackageCardType, Tour, Vehicle } from '@/types';
 import { priceUnitLabels } from '@/utils/format';
+
+const outlineButton = {
+  color: brand.navyDark,
+  borderColor: 'rgba(19,40,64,0.45)',
+  '&:hover': { bgcolor: brand.navyDark, color: '#fff', borderColor: brand.navyDark },
+} as const;
 
 const gridFor = (count: number) => ({
   display: 'grid',
@@ -38,25 +44,21 @@ export function PackagesSection({
   return (
     <Section
       id="packages"
+      tone="white"
+      eyebrow="Holidays for every traveller"
       title={heading.title}
       intro={heading.intro}
       action={
-        <Button
-          component={RouterLink}
-          to="/packages"
-          endIcon={<EastIcon />}
-          color="secondary"
-          sx={{ fontWeight: 700 }}
-        >
-          View all packages
+        <Button component={RouterLink} to="/packages" variant="outlined" sx={outlineButton}>
+          All packages
         </Button>
       }
     >
-      <Box sx={gridFor(Math.min(packages.length, 6))}>
-        {packages.slice(0, 6).map((p) => (
+      <CardCarousel label="Holiday packages">
+        {packages.slice(0, 12).map((p) => (
           <PackageCard key={p.id} pkg={p} />
         ))}
-      </Box>
+      </CardCarousel>
     </Section>
   );
 }
@@ -75,6 +77,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         justifyContent: 'flex-end',
         color: '#fff',
         overflow: 'hidden',
+        borderRadius: '6px',
         bgcolor: brand.navy,
         '&:hover img': { transform: 'scale(1.05)' },
       }}
@@ -147,7 +150,7 @@ export function TourCard({ tour }: { tour: Tour }) {
           )}
           <Button
             variant="contained"
-            color="secondary"
+            color="warning"
             size="small"
             onClick={() =>
               openEnquiry({
@@ -177,18 +180,13 @@ export function ToursSection({
   return (
     <Section
       id="tours"
-      tone="white"
+      tone="cream"
+      eyebrow="Add an experience"
       title={heading.title}
       intro={heading.intro}
       action={
-        <Button
-          component={RouterLink}
-          to="/tours"
-          endIcon={<EastIcon />}
-          color="secondary"
-          sx={{ fontWeight: 700 }}
-        >
-          View all tours
+        <Button component={RouterLink} to="/tours" variant="outlined" sx={outlineButton}>
+          All tours
         </Button>
       }
     >
@@ -228,7 +226,9 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
       component="article"
       sx={{
         bgcolor: '#fff',
-        border: '1px solid rgba(30,58,95,0.1)',
+        borderRadius: '6px',
+        overflow: 'hidden',
+        boxShadow: '0 1px 2px rgba(14,31,51,0.06), 0 8px 24px -18px rgba(14,31,51,0.35)',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -324,17 +324,13 @@ export function VehiclesSection({
   return (
     <Section
       id="vehicles"
+      tone="white"
+      eyebrow="Getting around"
       title={heading.title}
       intro={heading.intro}
       action={
-        <Button
-          component={RouterLink}
-          to="/vehicles"
-          endIcon={<EastIcon />}
-          color="secondary"
-          sx={{ fontWeight: 700 }}
-        >
-          View all vehicles
+        <Button component={RouterLink} to="/vehicles" variant="outlined" sx={outlineButton}>
+          All vehicles
         </Button>
       }
     >

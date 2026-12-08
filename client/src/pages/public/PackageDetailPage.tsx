@@ -11,31 +11,57 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  Breadcrumbs,
   Button,
   Container,
-  Link,
   Typography,
 } from '@mui/material';
 import { DetailSkeleton } from '@/components/common/Loaders';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { useState, type ReactNode } from 'react';
-import { Link as RouterLink, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getPackage } from '@/api/public';
+import CardCarousel from '@/components/common/CardCarousel';
+import PageHero from '@/components/common/PageHero';
+import { Eyebrow } from '@/components/common/SectionHeading';
+import PackageCard from '@/components/packages/PackageCard';
 import EnquiryForm from '@/components/common/EnquiryForm';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { useSite } from '@/hooks/usePublicData';
+import { usePackages, useSite } from '@/hooks/usePublicData';
 import NotFoundPage from '@/pages/public/NotFoundPage';
-import { brand } from '@/theme/theme';
+import { brand, fonts } from '@/theme/theme';
 import type { PackageDetail } from '@/types';
 import { countriesLine, durationLabel, whatsappLink } from '@/utils/format';
 
-function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Block({
+  id,
+  eyebrow,
+  title,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <Box component="section" aria-labelledby={id} sx={{ mt: { xs: 6, md: 7 } }}>
-      <Typography id={id} variant="h2" sx={{ fontSize: { xs: 24, md: 28 }, color: brand.navy, mb: 2.5 }}>
+    <Box component="section" aria-labelledby={id} sx={{ mt: { xs: 6, md: 8 } }}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <Typography
+        id={id}
+        variant="h2"
+        sx={{
+          fontFamily: fonts.display,
+          textTransform: 'uppercase',
+          fontWeight: 600,
+          letterSpacing: '0.01em',
+          fontSize: { xs: 24, md: 30 },
+          color: brand.navyDark,
+          mt: 1.25,
+          mb: 3,
+        }}
+      >
         {title}
       </Typography>
       {children}
@@ -53,7 +79,7 @@ function Gallery({ pkg }: { pkg: PackageDetail }) {
   const current = images[Math.min(active, images.length - 1)];
   return (
     <Box>
-      <Box sx={{ aspectRatio: { xs: '4 / 3', md: '16 / 9' }, bgcolor: brand.navy, overflow: 'hidden' }}>
+      <Box sx={{ aspectRatio: { xs: '4 / 3', md: '16 / 9' }, bgcolor: brand.navy, overflow: 'hidden', borderRadius: '10px' }}>
         <Box
           component="img"
           src={current.url}
@@ -83,7 +109,8 @@ function Gallery({ pkg }: { pkg: PackageDetail }) {
                 width: { xs: 88, md: 116 },
                 aspectRatio: '4 / 3',
                 overflow: 'hidden',
-                outline: i === active ? `3px solid ${brand.teal}` : 'none',
+                borderRadius: '6px',
+                outline: i === active ? `3px solid ${brand.gold}` : 'none',
                 outlineOffset: -3,
                 opacity: i === active ? 1 : 0.72,
                 transition: 'opacity 150ms ease-out',
@@ -139,8 +166,8 @@ function Fact({
         },
         borderTop: { xs: index >= xsCols ? `1px solid ${divider}` : 'none', md: 'none' },
         transition: 'background-color 200ms ease-out',
-        '&:hover': { bgcolor: 'rgba(31,122,140,0.04)' },
-        '&:hover .fact-icon': { bgcolor: brand.teal, color: '#fff' },
+        '&:hover': { bgcolor: brand.creamLight },
+        '&:hover .fact-icon': { bgcolor: brand.gold, color: brand.navyDeep },
       }}
     >
       <Box
@@ -152,8 +179,8 @@ function Fact({
           borderRadius: '50%',
           display: 'grid',
           placeItems: 'center',
-          bgcolor: 'rgba(31,122,140,0.1)',
-          color: brand.teal,
+          bgcolor: brand.cream,
+          color: brand.goldDark,
           transition: 'background-color 200ms ease-out, color 200ms ease-out',
           '& svg': { fontSize: 24 },
         }}
@@ -219,6 +246,7 @@ export default function PackageDetailPage() {
     retry: false,
   });
   const pkg = query.data;
+  const all = usePackages();
   const siteName = site.data?.settings.general.siteName ?? 'ABI Holidays';
   const whatsapp = site.data?.settings.contact.whatsapp ?? '';
 
@@ -260,6 +288,24 @@ export default function PackageDetailPage() {
     { label: 'Departures', value: pkg.departureInfo, icon: <EventAvailableOutlinedIcon /> },
   ].filter((f): f is typeof f & { value: string } => !!f.value);
 
+  const lead = pkg.destinations[0];
+  const crumbs = [
+    { label: 'Home', to: '/' },
+    lead
+      ? { label: 'Destinations', to: '/destinations' }
+      : { label: 'Packages', to: '/packages' },
+    ...(lead ? [{ label: lead.name, to: `/destinations/${lead.slug}` }] : []),
+    { label: pkg.title },
+  ];
+  const eyebrow =
+    lead?.region ||
+    pkg.destinations.map((d) => d.name).join(' · ') ||
+    (pkg.isGroupDeparture ? 'Group departure' : 'Holiday package');
+  const linkIds = new Set(pkg.destinations.map((d) => d.id));
+  const related = (all.data ?? [])
+    .filter((p) => p.id !== pkg.id && p.destinations.some((d) => linkIds.has(d.id)))
+    .slice(0, 8);
+
   const overview = pkg.overview
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -267,32 +313,19 @@ export default function PackageDetailPage() {
 
   return (
     <>
-      <Box sx={{ bgcolor: brand.navy, color: '#fff', pt: { xs: 3, md: 4 }, pb: { xs: 4, md: 5 } }}>
-        <Container maxWidth="lg">
-          <Breadcrumbs
-            aria-label="Breadcrumb"
-            sx={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, '& a': { color: 'rgba(255,255,255,0.8)' } }}
-          >
-            <Link component={RouterLink} to="/" underline="hover">
-              Home
-            </Link>
-            <Link component={RouterLink} to="/packages" underline="hover">
-              Packages
-            </Link>
-            <Typography component="span" sx={{ fontSize: 14, color: '#fff' }} aria-current="page">
-              {pkg.title}
-            </Typography>
-          </Breadcrumbs>
-          <Typography variant="h1" sx={{ fontSize: { xs: 32, md: 52 }, mt: 2, textWrap: 'balance' }}>
-            {pkg.title}
-          </Typography>
-          <Typography sx={{ mt: 1.5, color: brand.goldLight, fontWeight: 700 }}>
+      <PageHero
+        title={pkg.title}
+        eyebrow={eyebrow}
+        image={pkg.bannerImage}
+        crumbs={crumbs}
+        intro={
+          <>
             {durationLabel(pkg.durationDays, pkg.durationNights)}
             {pkg.countries.length > 0 && ` · ${countriesLine(pkg)}`}
             {pkg.isGroupDeparture && ' · Group departure'}
-          </Typography>
-        </Container>
-      </Box>
+          </>
+        }
+      />
 
       <Container
         maxWidth="lg"
@@ -317,6 +350,8 @@ export default function PackageDetailPage() {
                 },
                 mt: 4,
                 bgcolor: '#fff',
+                borderRadius: '10px',
+                overflow: 'hidden',
                 border: `1px solid ${divider}`,
                 boxShadow: '0 14px 30px -22px rgba(19,40,64,0.45)',
               }}
@@ -327,7 +362,7 @@ export default function PackageDetailPage() {
             </Box>
           )}
 
-          <Block id="overview" title="Overview">
+          <Block id="overview" eyebrow="The trip" title="Overview">
             {overview.map((p, i) => (
               <Typography key={i} sx={{ fontSize: 16.5, color: brand.ink, mt: i ? 2 : 0, maxWidth: '68ch' }}>
                 {p}
@@ -359,13 +394,13 @@ export default function PackageDetailPage() {
           </Block>
 
           {pkg.highlights.length > 0 && (
-            <Block id="highlights" title="Highlights">
+            <Block id="highlights" eyebrow="Don't miss" title="Highlights">
               <List items={pkg.highlights} kind="star" />
             </Block>
           )}
 
           {pkg.days.length > 0 && (
-            <Block id="itinerary" title="Day-by-day itinerary">
+            <Block id="itinerary" eyebrow="Day by day" title="Itinerary">
               {pkg.days.map((d, i) => (
                 <Accordion
                   key={d.dayNumber}
@@ -375,6 +410,8 @@ export default function PackageDetailPage() {
                   sx={{
                     border: '1px solid rgba(30,58,95,0.12)',
                     '&:not(:first-of-type)': { borderTop: 0 },
+                    '&:first-of-type': { borderTopLeftRadius: '10px', borderTopRightRadius: '10px' },
+                    '&:last-of-type': { borderBottomLeftRadius: '10px', borderBottomRightRadius: '10px' },
                     '&::before': { display: 'none' },
                   }}
                 >
@@ -385,13 +422,16 @@ export default function PackageDetailPage() {
                     <Box
                       sx={{
                         flexShrink: 0,
-                        bgcolor: brand.navy,
-                        color: '#fff',
-                        fontWeight: 800,
+                        bgcolor: brand.gold,
+                        color: brand.navyDeep,
+                        fontFamily: fonts.display,
+                        fontWeight: 600,
+                        letterSpacing: '0.08em',
+                        textTransform: 'uppercase',
                         fontSize: 12,
                         px: 1.25,
                         py: 0.5,
-                        borderRadius: 1,
+                        borderRadius: '999px',
                         minWidth: 56,
                         textAlign: 'center',
                       }}
@@ -411,7 +451,7 @@ export default function PackageDetailPage() {
           )}
 
           {(pkg.inclusions.length > 0 || pkg.exclusions.length > 0) && (
-            <Block id="inclusions" title="What's included">
+            <Block id="inclusions" eyebrow="The price covers" title="What's included">
               <Box
                 sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 4 }}
               >
@@ -436,8 +476,8 @@ export default function PackageDetailPage() {
           )}
 
           {pkg.hotels.length > 0 && (
-            <Block id="hotels" title="Hotels">
-              <Box sx={{ overflowX: 'auto', bgcolor: '#fff', border: '1px solid rgba(30,58,95,0.12)' }}>
+            <Block id="hotels" eyebrow="Where you stay" title="Hotels">
+              <Box sx={{ overflowX: 'auto', bgcolor: '#fff', borderRadius: '10px', border: '1px solid rgba(30,58,95,0.12)' }}>
                 <Box
                   component="table"
                   sx={{
@@ -490,14 +530,12 @@ export default function PackageDetailPage() {
         <Box
           component="aside"
           aria-label="Price and enquiry"
-          sx={{ position: { md: 'sticky' }, top: { md: 96 }, display: 'grid', gap: 2.5 }}
+          sx={{ position: { md: 'sticky' }, top: { md: 108 }, display: 'grid', gap: 2.5 }}
         >
-          <Box sx={{ bgcolor: brand.navy, color: '#fff', p: 3 }}>
-            <Typography sx={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
-              Starting from, per person
-            </Typography>
+          <Box sx={{ bgcolor: brand.navyDeep, color: '#fff', p: 3, borderRadius: '10px' }}>
+            <Eyebrow dark>From, per person</Eyebrow>
             <Typography
-              sx={{ fontSize: 34, fontWeight: 800, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}
+              sx={{ fontFamily: fonts.display, fontSize: 38, fontWeight: 600, lineHeight: 1.15, mt: 1, fontVariantNumeric: 'tabular-nums' }}
             >
               {formatPrice(pkg.startingPrice)}
             </Typography>
@@ -549,7 +587,7 @@ export default function PackageDetailPage() {
               </Button>
             )}
           </Box>
-          <Box id="enquire" sx={{ bgcolor: '#fff', border: '1px solid rgba(30,58,95,0.12)', p: 3 }}>
+          <Box id="enquire" sx={{ bgcolor: '#fff', borderRadius: '10px', border: '1px solid rgba(30,58,95,0.12)', p: 3 }}>
             <Typography component="h2" sx={{ fontWeight: 800, fontSize: 20, color: brand.navy, mb: 2 }}>
               Enquire about this trip
             </Typography>
@@ -568,6 +606,34 @@ export default function PackageDetailPage() {
           </Box>
         </Box>
       </Container>
+
+      {related.length > 0 && (
+        <Box component="section" aria-labelledby="related" sx={{ bgcolor: brand.cream, py: { xs: 7, md: 10 } }}>
+          <Container maxWidth="lg">
+            <Eyebrow>More like this</Eyebrow>
+            <Typography
+              id="related"
+              variant="h2"
+              sx={{
+                fontFamily: fonts.display,
+                textTransform: 'uppercase',
+                fontWeight: 600,
+                fontSize: { xs: 26, md: 36 },
+                color: brand.navyDark,
+                mt: 1.25,
+                mb: 4,
+              }}
+            >
+              {lead ? `More trips to ${lead.name}` : 'Related packages'}
+            </Typography>
+            <CardCarousel perView={3} label="Related packages">
+              {related.map((p) => (
+                <PackageCard key={p.id} pkg={p} />
+              ))}
+            </CardCarousel>
+          </Container>
+        </Box>
+      )}
     </>
   );
 }

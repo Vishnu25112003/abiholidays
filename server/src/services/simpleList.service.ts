@@ -31,5 +31,4 @@ function makeListService(delegate: Delegate, label: string) {
 
 export const whyChooseUsService = makeListService(prisma.whyChooseUsItem as unknown as Delegate, 'Item');
 export const statService = makeListService(prisma.stat as unknown as Delegate, 'Stat');
-export const destinationService = makeListService(prisma.destination as unknown as Delegate, 'Destination');
 export type ListService = ReturnType<typeof makeListService>;

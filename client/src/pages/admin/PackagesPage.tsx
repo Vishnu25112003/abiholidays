@@ -9,6 +9,7 @@ import {
   Box,
   Button,
   Chip,
+  MenuItem,
   IconButton,
   InputAdornment,
   Paper,
@@ -41,6 +42,7 @@ export default function PackagesPage() {
   const confirm = useConfirm();
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const [category, setCategory] = useState<'' | 'INDIA' | 'INTERNATIONAL' | 'NONE'>('');
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput.trim()), 300);
@@ -53,6 +55,14 @@ export default function PackagesPage() {
     placeholderData: keepPreviousData,
   });
   const heroCount = q.data?.filter((p) => p.showInHero && p.isActive).length ?? 0;
+  const rows = (q.data ?? []).filter((p) =>
+    !category
+      ? true
+      : category === 'NONE'
+        ? p.destinations.length === 0
+        : p.destinations.some((d) => d.category === category),
+  );
+  const unlinked = q.data?.filter((p) => p.destinations.length === 0).length ?? 0;
 
   const toggle = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Parameters<typeof packages.patch>[1] }) =>
@@ -82,7 +92,7 @@ export default function PackagesPage() {
     <>
       <PageHeader
         title="Packages"
-        description="Multi-day holiday packages. Switch on “Hero” for the 3 packages shown on the homepage banner."
+        description="Multi-day holiday packages. Link each one to its destinations so it shows under India or International. Switch on “Hero” to lead the homepage photo slider with it."
         actions={
           <Button variant="contained" startIcon={<AddIcon />} component={RouterLink} to="/admin/packages/new">
             New package
@@ -92,12 +102,12 @@ export default function PackagesPage() {
 
       {heroCount > 3 && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          {heroCount} packages are marked for the hero banner. Only the first 3 (by order) are shown.
+          {heroCount} packages are marked for the hero slider. Only the first 3 (by order) lead it.
         </Alert>
       )}
 
       <Paper variant="outlined" sx={{ borderColor: 'divider' }}>
-        <Box sx={{ p: 2 }}>
+        <Box sx={{ p: 2, display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
           <TextField
             size="small"
             placeholder="Search by title or country…"
@@ -115,6 +125,19 @@ export default function PackagesPage() {
               htmlInput: { 'aria-label': 'Search packages' },
             }}
           />
+          <TextField
+            select
+            size="small"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as typeof category)}
+            sx={{ minWidth: 200 }}
+            slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': 'Filter by destination type' } }}
+          >
+            <MenuItem value="">All destinations</MenuItem>
+            <MenuItem value="INDIA">India</MenuItem>
+            <MenuItem value="INTERNATIONAL">International</MenuItem>
+            <MenuItem value="NONE">Not linked yet ({unlinked})</MenuItem>
+          </TextField>
         </Box>
         {q.isError && (
           <Alert severity="error" sx={{ mx: 2, mb: 2 }}>
@@ -144,7 +167,7 @@ export default function PackagesPage() {
                     </TableCell>
                   </TableRow>
                 ))}
-              {q.data?.map((p) => (
+              {rows.map((p) => (
                 <TableRow key={p.id} hover>
                   <TableCell>
                     <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 260 }}>
@@ -190,6 +213,22 @@ export default function PackagesPage() {
                             'No countries'}
                           {p._count.enquiries > 0 && ` · ${p._count.enquiries} enquiries`}
                         </Typography>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+                          {p.destinations.length ? (
+                            p.destinations.map((d) => (
+                              <Chip
+                                key={d.id}
+                                size="small"
+                                label={d.name}
+                                color={d.category === 'INDIA' ? 'warning' : 'secondary'}
+                                variant="outlined"
+                                sx={{ height: 20, fontSize: 11 }}
+                              />
+                            ))
+                          ) : (
+                            <Chip size="small" label="No destination" sx={{ height: 20, fontSize: 11 }} />
+                          )}
+                        </Box>
                       </Box>
                     </Box>
                   </TableCell>
@@ -270,11 +309,11 @@ export default function PackagesPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {q.data?.length === 0 && (
+              {q.isSuccess && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} sx={{ py: 6, textAlign: 'center' }}>
                     <Typography sx={{ fontWeight: 600 }}>
-                      {search ? 'No packages match your search' : 'No packages yet'}
+                      {search || category ? 'No packages match these filters' : 'No packages yet'}
                     </Typography>
                     {!search && (
                       <Button

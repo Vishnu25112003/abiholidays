@@ -7,6 +7,8 @@ import NotFoundPage from '@/pages/public/NotFoundPage';
 
 // The admin panel is a separate bundle, loaded only when someone opens /admin.
 const AdminApp = lazy(() => import('@/pages/admin/AdminApp'));
+const DestinationsPage = lazy(() => import('@/pages/public/DestinationsPage'));
+const DestinationDetailPage = lazy(() => import('@/pages/public/DestinationDetailPage'));
 const PackagesPage = lazy(() => import('@/pages/public/PackagesPage'));
 const PackageDetailPage = lazy(() => import('@/pages/public/PackageDetailPage'));
 const ToursPage = lazy(() => import('@/pages/public/ToursPage'));
@@ -19,6 +21,22 @@ export default function AppRoutes() {
         <Route path="/admin/*" element={<AdminApp />} />
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
+          <Route
+            path="destinations"
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <DestinationsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="destinations/:slug"
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <DestinationDetailPage />
+              </Suspense>
+            }
+          />
           <Route
             path="packages"
             element={

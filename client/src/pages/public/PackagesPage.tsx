@@ -1,159 +1,125 @@
-import { Box, Button, Chip, Container, MenuItem, TextField, Typography } from '@mui/material';
-import { CardGridSkeleton } from '@/components/common/Loaders';
+import { Button, ListSubheader, MenuItem, TextField } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
+import ListingLayout from '@/components/common/ListingLayout';
 import PackageCard from '@/components/packages/PackageCard';
 import { usePublicUi } from '@/context/PublicUiContext';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { usePackages, useSite } from '@/hooks/usePublicData';
-import { brand } from '@/theme/theme';
-import { durationOptions, filterPackages } from '@/utils/packageFilters';
+import { useDestinations, usePackages, useSite } from '@/hooks/usePublicData';
+import { categoryOptions, durationOptions, filterPackages, findDestination } from '@/utils/packageFilters';
 
 export default function PackagesPage() {
   const site = useSite();
   const packages = usePackages();
+  const { all, india, international } = useDestinations();
   const { openEnquiry } = usePublicUi();
   const [params, setParams] = useSearchParams();
   const destination = params.get('destination') ?? '';
   const length = params.get('length') ?? '';
-  const destinations = site.data?.destinations ?? [];
+  const category = params.get('category') ?? '';
   const siteName = site.data?.settings.general.siteName ?? 'ABI Holidays';
+  const dest = findDestination(all, destination);
+  const destLabel = dest?.name ?? destination;
+  const catLabel = categoryOptions.find((o) => o.value === category && o.value)?.label;
 
   useDocumentMeta(
-    `Holiday Packages${destination ? ` to ${destination}` : ''} | ${siteName}`,
-    'International holiday packages and group departures with hotels, sightseeing and transfers included.',
+    `${catLabel ? `${catLabel} ` : ''}Holiday Packages${destLabel ? ` to ${destLabel}` : ''} | ${siteName}`,
+    'Holiday packages across India and abroad, with hotels, sightseeing and transfers included.',
   );
 
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
+    // A destination from the other group no longer fits the chosen category.
+    if (key === 'category' && value && dest) {
+      const want = value === 'india' ? 'INDIA' : 'INTERNATIONAL';
+      if (dest.category !== want) next.delete('destination');
+    }
     setParams(next, { replace: true });
   };
 
-  const list = filterPackages(packages.data ?? [], destination, length);
+  const list = filterPackages(packages.data ?? [], { destination, length, category, destinations: all });
+  const groups = [
+    { key: 'india', label: 'India', items: india },
+    { key: 'international', label: 'International', items: international },
+  ].filter((g) => g.items.length && (!category || g.key === category));
+  // Keep an old ?destination=Name link selectable even if it matches no destination.
+  const selectValue = dest ? dest.slug : destination;
+
+  const chips = [
+    catLabel && { label: catLabel, onDelete: () => update('category', '') },
+    destination && { label: destLabel, onDelete: () => update('destination', '') },
+    length && {
+      label: durationOptions.find((o) => o.value === length)?.label ?? length,
+      onDelete: () => update('length', ''),
+    },
+  ].filter(Boolean) as { label: string; onDelete: () => void }[];
 
   return (
-    <>
-      <Box
-        component="section"
-        sx={{ bgcolor: brand.navy, color: '#fff', pt: { xs: 6, md: 8 }, pb: { xs: 10, md: 12 } }}
-      >
-        <Container maxWidth="lg">
-          <Typography variant="h1" sx={{ fontSize: { xs: 36, md: 56 } }}>
-            Holiday packages
-          </Typography>
-          <Typography sx={{ mt: 1.5, color: 'rgba(255,255,255,0.8)', fontSize: 17, maxWidth: '56ch' }}>
-            Every package can be tailored to your dates, group size and budget.
-          </Typography>
-        </Container>
-      </Box>
-
-      <Container maxWidth="lg" sx={{ mt: { xs: -6, md: -7 }, pb: { xs: 8, md: 11 } }}>
-        <Box
-          sx={{
-            bgcolor: '#fff',
-            p: { xs: 2, md: 2.5 },
-            display: 'grid',
-            gap: 2,
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' },
-            boxShadow: '0 22px 44px -28px rgba(19,40,64,0.5)',
-          }}
-        >
-          <TextField
-            select
-            label="Destination"
-            value={destination}
-            onChange={(e) => update('destination', e.target.value)}
-          >
-            <MenuItem value="">All destinations</MenuItem>
-            {destinations.map((d) => (
-              <MenuItem key={d.id} value={d.name}>
-                {d.name}
+    <ListingLayout
+      title="Holiday packages"
+      eyebrow="Ready-made trips"
+      intro="Trips across India and abroad. Every package can be tailored to your dates, group size and budget."
+      image={(list.find((p) => p.bannerImage) ?? (packages.data ?? []).find((p) => p.bannerImage))?.bannerImage}
+      filterColumns={3}
+      loading={packages.isPending}
+      count={list.length}
+      noun={['package', 'packages']}
+      chips={chips}
+      filters={
+        <>
+          <TextField select label="Where" value={category} onChange={(e) => update('category', e.target.value)}>
+            {categoryOptions.map((o) => (
+              <MenuItem key={o.value} value={o.value}>
+                {o.value ? o.label : 'India and abroad'}
               </MenuItem>
             ))}
           </TextField>
           <TextField
             select
-            label="Trip length"
-            value={length}
-            onChange={(e) => update('length', e.target.value)}
+            label="Destination"
+            value={selectValue}
+            onChange={(e) => update('destination', e.target.value)}
           >
+            <MenuItem value="">All destinations</MenuItem>
+            {!dest && destination && <MenuItem value={destination}>{destination}</MenuItem>}
+            {groups.flatMap((g) => [
+              <ListSubheader key={`h-${g.key}`}>{g.label}</ListSubheader>,
+              ...g.items.map((d) => (
+                <MenuItem key={d.id} value={d.slug}>
+                  {d.name}
+                </MenuItem>
+              )),
+            ])}
+          </TextField>
+          <TextField select label="Trip length" value={length} onChange={(e) => update('length', e.target.value)}>
             {durationOptions.map((o) => (
               <MenuItem key={o.value} value={o.value}>
                 {o.label}
               </MenuItem>
             ))}
           </TextField>
-        </Box>
-
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            flexWrap: 'wrap',
-            mt: 4,
-            mb: 3,
-            minHeight: 32,
-          }}
-          aria-live="polite"
-        >
-          {!packages.isPending && (
-            <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>
-              {list.length} {list.length === 1 ? 'package' : 'packages'}
-            </Typography>
-          )}
-          {destination && <Chip label={destination} onDelete={() => update('destination', '')} />}
-          {length && (
-            <Chip
-              label={durationOptions.find((o) => o.value === length)?.label}
-              onDelete={() => update('length', '')}
-            />
-          )}
-        </Box>
-
-        {packages.isPending ? (
-          <CardGridSkeleton label="Loading packages" />
-        ) : list.length ? (
-          <Box
-            sx={{
-              display: 'grid',
-              gap: { xs: 2.5, md: 3 },
-              gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
-            }}
+        </>
+      }
+      empty={{
+        title: `No ready-made package${destLabel ? ` for ${destLabel}` : ''} yet`,
+        text: 'We plan custom trips too. Send us your dates and we will build an itinerary for you.',
+        action: (
+          <Button
+            variant="contained"
+            color="secondary"
+            onClick={() => openEnquiry({ serviceType: 'PACKAGE', destination: destLabel })}
           >
-            {list.map((p) => (
-              <PackageCard key={p.id} pkg={p} />
-            ))}
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              bgcolor: '#fff',
-              p: { xs: 4, md: 6 },
-              textAlign: 'center',
-              border: '1px solid rgba(30,58,95,0.1)',
-            }}
-          >
-            <Typography variant="h5" component="h2" sx={{ color: brand.navy }}>
-              No ready-made package{destination ? ` for ${destination}` : ''} yet
-            </Typography>
-            <Typography sx={{ color: 'text.secondary', mt: 1, maxWidth: '48ch', mx: 'auto' }}>
-              We plan custom trips too. Send us your dates and we will build an itinerary for you.
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap', mt: 3 }}>
-              <Button
-                variant="contained"
-                color="secondary"
-                onClick={() => openEnquiry({ serviceType: 'PACKAGE', destination })}
-              >
-                Plan a custom trip
-              </Button>
-              <Button onClick={() => setParams({}, { replace: true })}>Show all packages</Button>
-            </Box>
-          </Box>
-        )}
-      </Container>
-    </>
+            Plan a custom trip
+          </Button>
+        ),
+        onReset: () => setParams({}, { replace: true }),
+        resetLabel: 'Show all packages',
+      }}
+    >
+      {list.map((p) => (
+        <PackageCard key={p.id} pkg={p} />
+      ))}
+    </ListingLayout>
   );
 }

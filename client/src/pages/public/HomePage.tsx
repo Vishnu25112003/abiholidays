@@ -1,7 +1,7 @@
 import BookingSection from '@/components/home/BookingSection';
 import ConverterSection from '@/components/home/ConverterSection';
-import GroupDepartureSection from '@/components/home/GroupDepartureSection';
-import HeroSection from '@/components/home/HeroSection';
+import HomeHero from '@/components/home/HomeHero';
+import { GroupDeparturesSection, TopDestinationsSection, WelcomeSection } from '@/components/home/HomeSections';
 import { PackagesSection, ToursSection, VehiclesSection } from '@/components/home/ProductSections';
 import SearchBar from '@/components/home/SearchBar';
 import {
@@ -31,24 +31,22 @@ export default function HomePage() {
     settings.hero.backgroundImage,
   );
 
+  // Section switches from admin (Website content → Sections) keep working: each block below
+  // still follows its own switch. "Top destinations" is new and always shown when there are any.
   return (
     <>
-      {on.hero && <HeroSection settings={settings} packages={pkgs} />}
+      {on.hero && <HomeHero settings={settings} destinations={destinations} packages={pkgs} />}
       {on.search && <SearchBar destinations={destinations} />}
-      {(on.groupDeparture || on.stats) && (
-        <GroupDepartureSection
-          pkg={on.groupDeparture ? pkgs.find((p) => p.isGroupDeparture) : undefined}
-          stats={stats}
-          showStats={on.stats}
-        />
-      )}
+      <WelcomeSection settings={settings} stats={on.stats ? stats : []} />
+      {on.groupDeparture && <GroupDeparturesSection packages={pkgs} />}
+      <TopDestinationsSection destinations={destinations} />
       {on.packages && <PackagesSection packages={pkgs} heading={h.packages} />}
+      {on.whyChooseUs && <WhyChooseUsSection items={whyChooseUs} heading={h.whyChooseUs} />}
       {on.tours && <ToursSection tours={tours.data ?? []} heading={h.tours} />}
-      {on.vehicles && <VehiclesSection vehicles={vehicles.data ?? []} heading={h.vehicles} />}
       {on.about && <AboutSection about={settings.about} />}
       {on.founder && <FounderSection founder={settings.founder} />}
-      {on.whyChooseUs && <WhyChooseUsSection items={whyChooseUs} heading={h.whyChooseUs} />}
       {on.missionVision && <MissionVisionSection data={settings.missionVision} />}
+      {on.vehicles && <VehiclesSection vehicles={vehicles.data ?? []} heading={h.vehicles} />}
       {on.cta && (
         <CtaSection
           cta={settings.cta}

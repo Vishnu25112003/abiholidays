@@ -57,6 +57,8 @@ export const packageSchema = z
       .max(30)
       .default([]),
     images: z.array(imageInput).max(30).default([]),
+    // Omitted = keep the current links (older admin screens do not send it).
+    destinationIds: z.array(z.coerce.number().int().positive()).max(30).optional(),
   })
   .refine((p) => p.durationNights <= p.durationDays, {
     message: 'Nights cannot be more than days',

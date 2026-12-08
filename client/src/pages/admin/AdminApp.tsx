@@ -1,4 +1,6 @@
+import { ThemeProvider } from '@mui/material';
 import { Route, Routes } from 'react-router-dom';
+import { adminTheme } from '@/theme/theme';
 import { AuthProvider } from '@/context/AuthContext';
 import AdminLayout from '@/layouts/AdminLayout';
 import ProtectedRoute from '@/routes/ProtectedRoute';
@@ -20,6 +22,7 @@ import VehiclesPage from './VehiclesPage';
 /** Everything under /admin. Loaded as a separate bundle. */
 export default function AdminApp() {
   return (
+    <ThemeProvider theme={adminTheme}>
     <AuthProvider>
       <Routes>
         <Route path="login" element={<LoginPage />} />
@@ -43,5 +46,6 @@ export default function AdminApp() {
         </Route>
       </Routes>
     </AuthProvider>
+    </ThemeProvider>
   );
 }

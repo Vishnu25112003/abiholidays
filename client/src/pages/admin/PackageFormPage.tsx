@@ -4,6 +4,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   Alert,
+  Autocomplete,
   Box,
   Button,
   FormControlLabel,
@@ -15,11 +16,12 @@ import {
   Switch,
   TextField,
   Typography,
+  Link,
 } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { packages, type PackagePayload } from '@/api/admin';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
+import { destinations as destinationsApi, packages, type PackagePayload } from '@/api/admin';
 import { errorMessage, fieldErrors } from '@/api/client';
 import GalleryField from '@/components/admin/GalleryField';
 import ImageField from '@/components/admin/ImageField';
@@ -59,12 +61,14 @@ const empty: PackagePayload = {
   exclusions: [],
   hotels: [],
   images: [],
+  destinationIds: [],
 };
 
-function toPayload(p: PackageDetail): PackagePayload {
+function toPayload({ destinations, ...p }: PackageDetail): PackagePayload {
   return {
     ...empty,
     ...p,
+    destinationIds: (destinations ?? []).map((d) => d.id),
     images: p.images.map((i) => ({ url: i.url, publicId: i.publicId ?? null, alt: i.alt ?? '' })),
     countries: p.countries.map(({ countryName, nights }) => ({ countryName, nights })),
     days: p.days.map(({ dayNumber, title, description }) => ({ dayNumber, title, description })),
@@ -96,6 +100,12 @@ export default function PackageFormPage() {
   const [form, setForm] = useState<PackagePayload>(empty);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(false);
+
+  const destinationList = useQuery({ queryKey: ['admin', 'destinations'], queryFn: destinationsApi.list });
+  const allDestinations = [...(destinationList.data ?? [])].sort((a, b) =>
+    a.category === b.category ? a.sortOrder - b.sortOrder || a.name.localeCompare(b.name) : a.category === 'INDIA' ? -1 : 1,
+  );
+  const chosen = allDestinations.filter((d) => form.destinationIds.includes(d.id));
 
   const q = useQuery({
     queryKey: ['admin', 'package', id],
@@ -517,6 +527,34 @@ export default function PackageFormPage() {
         </Stack>
 
         <Stack spacing={3} sx={{ position: { lg: 'sticky' }, top: { lg: 88 } }}>
+          <Panel title="Destinations">
+            <Autocomplete
+              multiple
+              options={allDestinations}
+              value={chosen}
+              loading={destinationList.isPending}
+              groupBy={(d) => (d.category === 'INDIA' ? 'India' : 'International')}
+              getOptionLabel={(d) => d.name}
+              isOptionEqualToValue={(a, b) => a.id === b.id}
+              onChange={(_, list) => set('destinationIds', list.map((d) => d.id))}
+              filterSelectedOptions
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Places this package visits"
+                  placeholder={chosen.length ? '' : 'Kerala, Dubai…'}
+                  {...err('destinationIds')}
+                />
+              )}
+            />
+            <Typography color="text.secondary" sx={{ fontSize: 12, mt: 1.25 }}>
+              The package is listed under each place in the website’s Destinations menu.{' '}
+              <Link component={RouterLink} to="/admin/destinations">
+                Manage destinations
+              </Link>
+            </Typography>
+          </Panel>
+
           <Panel title="Visibility">
             <Stack>
               <FormControlLabel

@@ -58,6 +58,9 @@ model Package {
   images    PackageImage[]
   enquiries Enquiry[]
 
+  // Places this package visits (shown under each one on the website).
+  destinations Destination[] @relation("PackageDestinations")
+
   @@index([isActive, sortOrder])
 }
 
@@ -264,11 +267,29 @@ model Stat {
   isActive  Boolean @default(true)
 }
 
+enum DestinationCategory {
+  INDIA
+  INTERNATIONAL
+}
+
 model Destination {
-  id        Int     @id @default(autoincrement())
-  name      String  @unique
-  isActive  Boolean @default(true)
-  sortOrder Int     @default(0)
+  id            Int                 @id @default(autoincrement())
+  name          String              @unique
+  slug          String              @unique
+  category      DestinationCategory @default(INTERNATIONAL)
+  region        String? // card label, e.g. "South India", "Middle East"
+  tagline       String? // one line under the name
+  description   String              @default("")
+  image         String?
+  imagePublicId String? // Cloudinary public id
+  isFeatured    Boolean             @default(false) // "Destination of the month" on the home page
+  showInMenu    Boolean             @default(true) // listed in the navbar Destinations menu
+  isActive      Boolean             @default(true)
+  sortOrder     Int                 @default(0)
+
+  packages Package[] @relation("PackageDestinations")
+
+  @@index([category, isActive, sortOrder])
 }
 
 // ─────────────────────────── Currency ───────────────────────────

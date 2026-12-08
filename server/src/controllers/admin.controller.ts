@@ -4,6 +4,7 @@ import type { ZodType } from 'zod';
 import { z } from 'zod';
 import * as currency from '../services/currency.service.js';
 import * as dashboard from '../services/dashboard.service.js';
+import * as destinations from '../services/destination.service.js';
 import * as enquiries from '../services/enquiry.service.js';
 import { deleteImages, uploadFolders, uploadImage } from '../services/image.service.js';
 import * as packages from '../services/package.service.js';
@@ -14,6 +15,7 @@ import * as vehicles from '../services/vehicle.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { parseId, reorderSchema } from '../validators/common.js';
 import { currencyRateSchema, currencySettingsSchema } from '../validators/content.validator.js';
+import { destinationPatchSchema, destinationSchema } from '../validators/destination.validator.js';
 import { enquiryListQuery, enquiryUpdateSchema } from '../validators/enquiry.validator.js';
 import { packageFlagsSchema, packageSchema } from '../validators/package.validator.js';
 import { settingKeySchema } from '../validators/settings.validator.js';
@@ -96,7 +98,29 @@ export const deleteVehicle: RequestHandler = async (req, res) => {
   res.status(204).end();
 };
 
-// ───────────── Simple lists (why choose us, stats, destinations) ─────────────
+// ───────────── Destinations ─────────────
+
+export const listDestinations: RequestHandler = async (_req, res) => {
+  res.json(await destinations.listAdmin());
+};
+export const getDestination: RequestHandler = async (req, res) => {
+  res.json(await destinations.get(parseId(req.params)));
+};
+export const createDestination: RequestHandler = async (req, res) => {
+  res.status(201).json(await destinations.create(destinationSchema.parse(req.body)));
+};
+export const updateDestination: RequestHandler = async (req, res) => {
+  res.json(await destinations.update(parseId(req.params), destinationSchema.parse(req.body)));
+};
+export const patchDestination: RequestHandler = async (req, res) => {
+  res.json(await destinations.update(parseId(req.params), destinationPatchSchema.parse(req.body)));
+};
+export const deleteDestination: RequestHandler = async (req, res) => {
+  await destinations.remove(parseId(req.params));
+  res.status(204).end();
+};
+
+// ───────────── Simple lists (why choose us, stats) ─────────────
 
 export function listRouter(service: ListService, schema: ZodType<object>) {
   const partial = (schema as unknown as z.ZodObject).partial();

@@ -1,12 +1,12 @@
 import CheckIcon from '@mui/icons-material/Check';
-import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { Box, Button, Container, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import Section from '@/components/common/Section';
-import { brand } from '@/theme/theme';
+import SectionHeading, { Eyebrow } from '@/components/common/SectionHeading';
+import { brand, fonts, labelSx } from '@/theme/theme';
 import type { SiteSettings, WhyChooseUsItem } from '@/types';
 import { whatsappLink } from '@/utils/format';
-import { FeatureIcon } from '@/utils/icons';
 
 const paragraphs = (text: string) =>
   text
@@ -20,43 +20,30 @@ export function AboutSection({ about }: { about: SiteSettings['about'] }) {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' },
-          gap: { xs: 5, md: 8 },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: about.image ? '1.05fr 1fr' : '1fr' },
+          gap: { xs: 5, md: 9 },
           alignItems: 'center',
         }}
       >
         {about.image && (
-          <Box sx={{ position: 'relative', pr: { md: 4 }, pb: { xs: 3, md: 4 } }}>
+          <Box sx={{ position: 'relative', pb: { xs: 3, md: 5 }, pr: { xs: 3, md: 5 } }}>
             <Box
               aria-hidden
-              sx={{
-                position: 'absolute',
-                right: 0,
-                bottom: 0,
-                width: '70%',
-                height: '70%',
-                bgcolor: brand.teal,
-              }}
+              sx={{ position: 'absolute', right: 0, bottom: 0, width: '62%', height: '62%', bgcolor: brand.cream, borderRadius: '6px' }}
             />
             <Box
               component="img"
               src={about.image}
               alt=""
               loading="lazy"
-              sx={{ position: 'relative', width: 1, aspectRatio: '4 / 3', objectFit: 'cover' }}
+              sx={{ position: 'relative', width: 1, aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: '6px' }}
             />
           </Box>
         )}
         <Box>
-          <Typography
-            id="about-title"
-            variant="h2"
-            sx={{ color: brand.navy, fontSize: { xs: 30, sm: 38, md: 46 }, textWrap: 'balance' }}
-          >
-            {about.title}
-          </Typography>
+          <SectionHeading id="about-title" eyebrow="Who we are" title={about.title} size="md" sx={{ mb: 0 }} />
           {paragraphs(about.text).map((p, i) => (
-            <Typography key={i} sx={{ mt: 2.5, color: 'text.secondary', fontSize: 16.5, maxWidth: '62ch' }}>
+            <Typography key={i} sx={{ mt: 2.5, color: brand.ink, fontSize: 16.5, maxWidth: '62ch' }}>
               {p}
             </Typography>
           ))}
@@ -66,29 +53,9 @@ export function AboutSection({ about }: { about: SiteSettings['about'] }) {
                 <Box
                   component="li"
                   key={pt}
-                  sx={{
-                    display: 'flex',
-                    gap: 1.5,
-                    alignItems: 'flex-start',
-                    fontWeight: 600,
-                    color: brand.navy,
-                  }}
+                  sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', fontFamily: fonts.display, fontWeight: 500, color: brand.navyDark }}
                 >
-                  <Box
-                    sx={{
-                      flexShrink: 0,
-                      width: 24,
-                      height: 24,
-                      borderRadius: '50%',
-                      bgcolor: brand.gold,
-                      color: brand.navyDark,
-                      display: 'grid',
-                      placeItems: 'center',
-                      mt: '1px',
-                    }}
-                  >
-                    <CheckIcon sx={{ fontSize: 16 }} />
-                  </Box>
+                  <CheckIcon sx={{ fontSize: 20, color: brand.goldDark, mt: '2px', flexShrink: 0 }} />
                   {pt}
                 </Box>
               ))}
@@ -108,23 +75,23 @@ export function FounderSection({ founder }: { founder: SiteSettings['founder'] }
     .slice(0, 2)
     .toUpperCase();
   return (
-    <Section id="founder" tone="light">
+    <Section id="founder" tone="cream">
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '320px 1fr' },
-          gap: { xs: 4, md: 8 },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '340px 1fr' },
+          gap: { xs: 4, md: 9 },
           alignItems: 'center',
         }}
       >
-        <Box sx={{ maxWidth: { xs: 260, md: 'none' } }}>
+        <Box sx={{ maxWidth: { xs: 280, md: 'none' } }}>
           {founder.photo ? (
             <Box
               component="img"
               src={founder.photo}
               alt={founder.name}
               loading="lazy"
-              sx={{ width: 1, aspectRatio: '4 / 5', objectFit: 'cover' }}
+              sx={{ width: 1, aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: '6px' }}
             />
           ) : (
             <Box
@@ -133,13 +100,14 @@ export function FounderSection({ founder }: { founder: SiteSettings['founder'] }
               sx={{
                 width: 1,
                 aspectRatio: '4 / 5',
-                bgcolor: brand.navy,
+                borderRadius: '6px',
+                bgcolor: brand.navyDark,
                 color: brand.goldLight,
                 display: 'grid',
                 placeItems: 'center',
-                fontWeight: 800,
+                fontFamily: fonts.display,
+                fontWeight: 700,
                 fontSize: 96,
-                letterSpacing: '0.04em',
               }}
             >
               {initials}
@@ -147,42 +115,23 @@ export function FounderSection({ founder }: { founder: SiteSettings['founder'] }
           )}
         </Box>
         <Box>
-          <Typography
-            id="founder-title"
-            variant="h2"
-            sx={{ color: brand.navy, fontSize: { xs: 30, sm: 38, md: 46 } }}
-          >
-            {founder.title}
-          </Typography>
-          <Box component="figure" sx={{ m: 0, mt: 3 }}>
-            <FormatQuoteIcon
-              aria-hidden
-              sx={{ fontSize: 48, color: brand.gold, transform: 'scaleX(-1)', ml: -1 }}
-            />
-            <Box component="blockquote" sx={{ m: 0 }}>
+          <SectionHeading id="founder-title" eyebrow="From our founder" title={founder.title} size="md" sx={{ mb: 0 }} />
+          <Box component="figure" sx={{ m: 0, mt: 3.5 }}>
+            <Box component="blockquote" sx={{ m: 0, pl: 3, borderLeft: `3px solid ${brand.gold}` }}>
               {paragraphs(founder.message).map((p, i) => (
                 <Typography
                   key={i}
-                  sx={{
-                    fontSize: { xs: 18, md: 21 },
-                    lineHeight: 1.6,
-                    color: brand.ink,
-                    fontWeight: 500,
-                    maxWidth: '58ch',
-                    mt: i ? 2 : 0,
-                  }}
+                  sx={{ fontSize: { xs: 18, md: 21 }, lineHeight: 1.6, color: brand.ink, fontWeight: 500, maxWidth: '56ch', mt: i ? 2 : 0 }}
                 >
                   {p}
                 </Typography>
               ))}
             </Box>
-            <Box component="figcaption" sx={{ mt: 3 }}>
-              <Typography sx={{ fontWeight: 800, color: brand.navy, fontSize: 18 }}>
+            <Box component="figcaption" sx={{ mt: 3, pl: 3 }}>
+              <Typography sx={{ fontFamily: fonts.display, fontWeight: 600, color: brand.navyDark, fontSize: 18 }}>
                 {founder.name}
               </Typography>
-              <Typography sx={{ color: brand.teal, fontWeight: 600, fontSize: 14 }}>
-                {founder.designation}
-              </Typography>
+              <Typography sx={{ ...labelSx, fontSize: 11, color: brand.goldDark, mt: 0.5 }}>{founder.designation}</Typography>
             </Box>
           </Box>
         </Box>
@@ -191,6 +140,7 @@ export function FounderSection({ founder }: { founder: SiteSettings['founder'] }
   );
 }
 
+/** "Everything handled, start to finish": the why-choose-us items as numbered panels on navy. */
 export function WhyChooseUsSection({
   items,
   heading,
@@ -199,45 +149,42 @@ export function WhyChooseUsSection({
   heading: { title: string; intro: string };
 }) {
   if (!items.length) return null;
+  const cols = items.length % 4 === 0 || items.length > 9 ? 4 : 3;
   return (
-    <Section id="why-us" tone="navy" title={heading.title} intro={heading.intro}>
+    <Section id="why-us" tone="navy" eyebrow="End to end solutions" title={heading.title} intro={heading.intro} align="center">
       <Box
-        component="ul"
+        component="ol"
         sx={{
           listStyle: 'none',
           p: 0,
           m: 0,
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
-          columnGap: 6,
-          rowGap: { xs: 4, md: 5 },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr', md: `repeat(${cols}, 1fr)` },
+          gap: { xs: 2, md: 2.5 },
         }}
       >
-        {items.map((item) => (
-          <Box component="li" key={item.id} sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-            <Box
-              sx={{
-                flexShrink: 0,
-                width: 52,
-                height: 52,
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(201,165,92,0.5)',
-                color: brand.goldLight,
-                borderRadius: 1,
-              }}
+        {items.map((item, i) => (
+          <Box
+            component="li"
+            key={item.id}
+            sx={{
+              p: { xs: 3, md: 3.5 },
+              borderRadius: '6px',
+              bgcolor: 'rgba(255,255,255,0.04)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              transition: 'background-color 250ms, border-color 250ms',
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.07)', borderColor: 'rgba(201,165,92,0.45)' },
+            }}
+          >
+            <Box sx={{ ...labelSx, color: brand.goldLight }}>{String(i + 1).padStart(2, '0')}</Box>
+            <Box sx={{ width: 28, height: 2, bgcolor: brand.gold, my: 2 }} />
+            <Typography
+              component="h3"
+              sx={{ fontFamily: fonts.display, fontWeight: 600, textTransform: 'uppercase', fontSize: 17, lineHeight: 1.25 }}
             >
-              <FeatureIcon name={item.icon} />
-            </Box>
-            <Box>
-              <Typography component="h3" sx={{ fontWeight: 700, fontSize: 17 }}>
-                {item.title}
-              </Typography>
-              <Typography sx={{ mt: 0.5, fontSize: 14.5, color: 'rgba(255,255,255,0.75)' }}>
-                {item.description}
-              </Typography>
-            </Box>
+              {item.title}
+            </Typography>
+            <Typography sx={{ mt: 1.25, fontSize: 14.5, color: 'rgba(255,255,255,0.74)' }}>{item.description}</Typography>
           </Box>
         ))}
       </Box>
@@ -256,24 +203,24 @@ export function MissionVisionSection({ data }: { data: SiteSettings['missionVisi
       <Container
         maxWidth="lg"
         sx={{
-          py: { xs: 7, md: 10 },
+          py: { xs: 8, md: 12 },
           display: 'grid',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: `repeat(${blocks.length}, 1fr)` },
-          gap: { xs: 5, md: 8 },
+          gap: { xs: 5, md: 9 },
         }}
       >
         {blocks.map((b) => (
           <Box key={b.title}>
-            <Typography variant="h2" sx={{ fontSize: { xs: 24, md: 28 }, color: brand.teal }}>
-              {b.title}
-            </Typography>
+            <Eyebrow>{b.title}</Eyebrow>
             <Typography
+              component="p"
               sx={{
-                mt: 2,
-                fontSize: { xs: 19, md: 23 },
-                lineHeight: 1.5,
-                fontWeight: 600,
-                color: brand.navy,
+                mt: 2.5,
+                fontFamily: fonts.display,
+                fontSize: { xs: 22, md: 28 },
+                lineHeight: 1.35,
+                fontWeight: 500,
+                color: brand.navyDark,
                 textWrap: 'pretty',
               }}
             >
@@ -286,6 +233,7 @@ export function MissionVisionSection({ data }: { data: SiteSettings['missionVisi
   );
 }
 
+/** Full-width photo band with the call to action. */
 export function CtaSection({
   cta,
   whatsapp,
@@ -299,7 +247,7 @@ export function CtaSection({
     <Box
       component="section"
       aria-labelledby="cta-title"
-      sx={{ position: 'relative', overflow: 'hidden', bgcolor: brand.teal, color: '#fff' }}
+      sx={{ position: 'relative', overflow: 'hidden', bgcolor: brand.navyDark, color: '#fff', isolation: 'isolate' }}
     >
       {image && (
         <Box
@@ -307,45 +255,48 @@ export function CtaSection({
           src={image}
           alt=""
           loading="lazy"
-          sx={{ position: 'absolute', inset: 0, width: 1, height: 1, objectFit: 'cover' }}
+          sx={{ position: 'absolute', inset: 0, width: 1, height: 1, objectFit: 'cover', zIndex: -2 }}
         />
       )}
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(31,122,140,0.88)' }} />
-      <Container maxWidth="md" sx={{ position: 'relative', py: { xs: 8, md: 11 }, textAlign: 'center' }}>
-        <Typography id="cta-title" variant="h2" sx={{ fontSize: { xs: 30, md: 46 }, textWrap: 'balance' }}>
-          {cta.title}
-        </Typography>
-        <Typography
-          sx={{
-            mt: 2,
-            fontSize: { xs: 16, md: 18 },
-            color: 'rgba(255,255,255,0.9)',
-            maxWidth: '52ch',
-            mx: 'auto',
-          }}
-        >
-          {cta.text}
-        </Typography>
-        {whatsapp && (
+      <Box
+        aria-hidden
+        sx={{ position: 'absolute', inset: 0, zIndex: -1, background: 'linear-gradient(180deg, rgba(14,31,51,0.55), rgba(14,31,51,0.82))' }}
+      />
+      <Container maxWidth="md" sx={{ py: { xs: 10, md: 16 }, textAlign: 'center' }}>
+        <SectionHeading
+          id="cta-title"
+          eyebrow="The joy of travelling"
+          title={cta.title}
+          intro={cta.text}
+          align="center"
+          dark
+          sx={{ mb: 0 }}
+        />
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, mt: 5 }}>
+          {whatsapp && (
+            <Button
+              href={whatsappLink(whatsapp, 'Hi, please send me a quote for my trip.')}
+              target="_blank"
+              rel="noopener"
+              size="large"
+              variant="contained"
+              color="warning"
+              startIcon={<WhatsAppIcon />}
+              sx={{ '&:hover': { bgcolor: brand.goldLight } }}
+            >
+              {cta.buttonText}
+            </Button>
+          )}
           <Button
-            href={whatsappLink(whatsapp, 'Hi, please send me a quote for my trip.')}
-            target="_blank"
-            rel="noopener"
+            component={RouterLink}
+            to="/destinations"
             size="large"
-            startIcon={<WhatsAppIcon />}
-            sx={{
-              mt: 4,
-              bgcolor: '#fff',
-              color: brand.navy,
-              px: 4,
-              py: 1.6,
-              fontWeight: 800,
-              '&:hover': { bgcolor: brand.offWhite },
-            }}
+            variant="outlined"
+            sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.6)', '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.1)' } }}
           >
-            {cta.buttonText}
+            Browse destinations
           </Button>
-        )}
+        </Box>
       </Container>
     </Box>
   );
