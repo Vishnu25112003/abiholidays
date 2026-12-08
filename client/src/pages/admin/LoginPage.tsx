@@ -15,7 +15,7 @@ import {
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { errorMessage } from '@/api/client';
-import logo from '@/assets/logo.jpg';
+import logo from '@/assets/logo.png';
 import { useAuth } from '@/context/AuthContext';
 import { brand } from '@/theme/theme';
 
