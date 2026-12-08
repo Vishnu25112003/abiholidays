@@ -92,6 +92,13 @@ export const settingSchemas = {
     booking: z.boolean(),
     currencyConverter: z.boolean(),
   }),
+  enquiryPopup: z.object({
+    enabled: z.boolean(),
+    delaySeconds: z.coerce.number().int().min(0).max(60),
+    showAgainAfterDays: z.coerce.number().int().min(0).max(60),
+    title: required(80),
+    text: text(300),
+  }),
 } satisfies Record<SettingKey, z.ZodType>;
 
 export const settingKeySchema = z.enum(Object.keys(settingSchemas) as [SettingKey, ...SettingKey[]]);

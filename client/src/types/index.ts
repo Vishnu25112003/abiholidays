@@ -218,6 +218,13 @@ export type SiteSettings = {
   footer: { aboutText: string; copyright: string };
   headings: Record<HeadingKey, { title: string; intro: string }>;
   sections: Record<SectionKey, boolean>;
+  enquiryPopup: {
+    enabled: boolean;
+    delaySeconds: number;
+    showAgainAfterDays: number;
+    title: string;
+    text: string;
+  };
 };
 
 export type HeadingKey = 'packages' | 'tours' | 'vehicles' | 'whyChooseUs' | 'booking' | 'currencyConverter';

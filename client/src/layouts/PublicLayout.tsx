@@ -2,6 +2,7 @@ import { Alert, Box, Button } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { PageLoader } from '@/components/common/Loaders';
+import WelcomeEnquiryPopup from '@/components/common/WelcomeEnquiryPopup';
 import FloatingWhatsApp from '@/components/layout/FloatingWhatsApp';
 import Footer from '@/components/layout/Footer';
 import Header, { HEADER_HEIGHT } from '@/components/layout/Header';
@@ -75,6 +76,7 @@ export default function PublicLayout() {
           <Footer settings={settings} />
         </Box>
         </HeroContext.Provider>
+        <WelcomeEnquiryPopup />
         <FloatingWhatsApp number={settings.contact.whatsapp} siteName={settings.general.siteName} />
       </PublicUiProvider>
     </CurrencyProvider>

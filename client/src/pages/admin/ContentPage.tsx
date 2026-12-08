@@ -33,6 +33,7 @@ const tabs = [
   ['cta', 'Call to action'],
   ['headings', 'Section headings'],
   ['sections', 'Show / hide sections'],
+  ['popup', 'Welcome popup'],
 ] as const;
 
 export default function ContentPage() {
@@ -123,6 +124,7 @@ export default function ContentPage() {
         {tab === 'cta' && <CtaForm />}
         {tab === 'headings' && <HeadingsForm />}
         {tab === 'sections' && <SectionsForm />}
+        {tab === 'popup' && <PopupForm />}
       </Box>
     </>
   );
@@ -406,6 +408,66 @@ function SectionsForm() {
             />
           ))}
         </Box>
+      )}
+    </SettingSection>
+  );
+}
+
+function PopupForm() {
+  const f = useSettingForm('enquiryPopup', 'Welcome popup saved');
+  const v = f.value;
+  return (
+    <SettingSection
+      title="Welcome popup"
+      description="A trip request form that opens when someone visits the website. Visitors choose India or International, pick a place and send their details, or close it and browse. Requests arrive in Enquiries."
+      isLoading={f.isLoading}
+      error={f.error}
+      dirty={f.dirty}
+      saving={f.saving}
+      onSave={f.save}
+    >
+      {v && (
+        <Stack spacing={2}>
+          <FormControlLabel
+            control={<Switch checked={v.enabled} onChange={(e) => f.set('enabled', e.target.checked)} />}
+            label="Show the popup on the website"
+          />
+          <TextField
+            label="Heading"
+            required
+            value={v.title}
+            onChange={(e) => f.set('title', e.target.value)}
+            {...f.err('title')}
+          />
+          <TextField
+            label="Short text"
+            multiline
+            minRows={2}
+            value={v.text}
+            onChange={(e) => f.set('text', e.target.value)}
+            {...f.err('text')}
+          />
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <TextField
+              label="Open after (seconds)"
+              type="number"
+              value={v.delaySeconds}
+              onChange={(e) => f.set('delaySeconds', Number(e.target.value))}
+              slotProps={{ htmlInput: { min: 0, max: 60 } }}
+              helperText="How long after the page opens. 0 = straight away."
+              {...f.err('delaySeconds')}
+            />
+            <TextField
+              label="Show again after (days)"
+              type="number"
+              value={v.showAgainAfterDays}
+              onChange={(e) => f.set('showAgainAfterDays', Number(e.target.value))}
+              slotProps={{ htmlInput: { min: 0, max: 60 } }}
+              helperText="After a visitor closes it or sends a request. 0 = every visit."
+              {...f.err('showAgainAfterDays')}
+            />
+          </Box>
+        </Stack>
       )}
     </SettingSection>
   );

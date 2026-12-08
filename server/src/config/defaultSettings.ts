@@ -123,6 +123,13 @@ export const defaultSettings = {
     booking: true,
     currencyConverter: true,
   },
+  enquiryPopup: {
+    enabled: true,
+    delaySeconds: 4,
+    showAgainAfterDays: 3,
+    title: 'Plan your next holiday',
+    text: 'Tell us where you would like to go, in India or abroad, and we will send you a free quote.',
+  },
 };
 
 export type SettingKey = keyof typeof defaultSettings;
