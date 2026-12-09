@@ -16,7 +16,6 @@ import {
   Skeleton,
   Stack,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -37,6 +36,7 @@ import { useConfirm } from '@/context/ConfirmContext';
 import { useToast } from '@/context/ToastContext';
 import type { PriceUnit, Vehicle } from '@/types';
 import { formatINR, priceUnitLabels } from '@/utils/format';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 const vehicleTypes = ['Sedan', 'SUV', 'MUV', 'Van', 'Tempo Traveller', 'Mini Bus', 'Bus', 'Luxury'];
 
@@ -145,7 +145,7 @@ export default function VehiclesPage() {
       )}
 
       <Paper variant="outlined" sx={{ borderColor: 'divider', overflowX: 'auto' }}>
-        <Table size="small">
+        <ResponsiveTable size="small">
           <TableHead>
             <TableRow>
               <TableCell>Vehicle</TableCell>
@@ -168,7 +168,7 @@ export default function VehiclesPage() {
             {q.data?.map((v) => (
               <TableRow key={v.id} hover>
                 <TableCell>
-                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 220 }}>
+                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: { sm: 220 } }}>
                     <Box
                       sx={{
                         width: 56,
@@ -244,7 +244,7 @@ export default function VehiclesPage() {
               </TableRow>
             )}
           </TableBody>
-        </Table>
+        </ResponsiveTable>
       </Paper>
 
       <EditDrawer

@@ -16,7 +16,6 @@ import {
   Stack,
   Switch,
   Tab,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -36,6 +35,7 @@ import PageHeader from '@/components/admin/PageHeader';
 import { useConfirm } from '@/context/ConfirmContext';
 import { useToast } from '@/context/ToastContext';
 import type { DestinationAdmin, DestinationCategory } from '@/types';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 type TabValue = DestinationCategory | 'ALL';
 
@@ -178,7 +178,7 @@ export default function DestinationsPage() {
           <Tab value="ALL" label={`All (${all.length})`} />
         </Tabs>
         <Box sx={{ overflowX: 'auto' }}>
-          <Table size="small">
+          <ResponsiveTable size="small">
             <TableHead>
               <TableRow>
                 <TableCell>Destination</TableCell>
@@ -207,7 +207,7 @@ export default function DestinationsPage() {
               {rows.map((row) => (
                 <TableRow key={row.id} hover sx={{ opacity: row.isActive ? 1 : 0.6 }}>
                   <TableCell>
-                    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 260 }}>
+                    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: { sm: 260 } }}>
                       <Box
                         sx={{
                           width: 56,
@@ -287,7 +287,7 @@ export default function DestinationsPage() {
                 </TableRow>
               )}
             </TableBody>
-          </Table>
+          </ResponsiveTable>
         </Box>
       </Paper>
 

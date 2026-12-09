@@ -15,7 +15,6 @@ import {
   Paper,
   Skeleton,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -34,6 +33,7 @@ import { useConfirm } from '@/context/ConfirmContext';
 import { useToast } from '@/context/ToastContext';
 import type { PackageAdminRow } from '@/types';
 import { durationLabel, formatINR } from '@/utils/format';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 export default function PackagesPage() {
   const navigate = useNavigate();
@@ -146,7 +146,7 @@ export default function PackagesPage() {
           </Alert>
         )}
         <Box sx={{ overflowX: 'auto' }}>
-          <Table size="small">
+          <ResponsiveTable size="small">
             <TableHead>
               <TableRow>
                 <TableCell>Package</TableCell>
@@ -171,7 +171,7 @@ export default function PackagesPage() {
               {rows.map((p) => (
                 <TableRow key={p.id} hover>
                   <TableCell>
-                    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 260 }}>
+                    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: { sm: 260 } }}>
                       <Box
                         sx={{
                           width: 64,
@@ -330,7 +330,7 @@ export default function PackagesPage() {
                 </TableRow>
               )}
             </TableBody>
-          </Table>
+          </ResponsiveTable>
         </Box>
       </Paper>
     </>

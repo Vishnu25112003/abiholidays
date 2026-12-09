@@ -8,7 +8,6 @@ import {
   IconButton,
   Skeleton,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -22,6 +21,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { errorMessage } from '@/api/client';
 import { useConfirm } from '@/context/ConfirmContext';
 import { useToast } from '@/context/ToastContext';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 type Row = { id: number; sortOrder: number; isActive: boolean };
 const field = (r: object, key: string) => String((r as Record<string, unknown>)[key] ?? '');
@@ -133,7 +133,7 @@ export default function SimpleListManager<T extends Row>({
   return (
     <Box>
       <Box sx={{ overflowX: 'auto' }}>
-        <Table size="small">
+        <ResponsiveTable size="small">
           <TableHead>
             <TableRow>
               {columns.map((c) => (
@@ -222,7 +222,7 @@ export default function SimpleListManager<T extends Row>({
               </TableRow>
             )}
           </TableBody>
-        </Table>
+        </ResponsiveTable>
       </Box>
       <Button startIcon={<AddIcon />} onClick={add} sx={{ mt: 1.5 }}>
         Add {itemLabel.toLowerCase()}

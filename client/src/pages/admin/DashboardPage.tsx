@@ -7,7 +7,6 @@ import {
   ButtonBase,
   Paper,
   Skeleton,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -24,6 +23,7 @@ import StatusChip from '@/components/admin/StatusChip';
 import { useAuth } from '@/context/AuthContext';
 import { brand } from '@/theme/theme';
 import { serviceLabels, timeAgo } from '@/utils/format';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 export default function DashboardPage() {
   const { admin } = useAuth();
@@ -113,7 +113,7 @@ export default function DashboardPage() {
           </Box>
         ) : q.data?.latestEnquiries.length ? (
           <Box sx={{ overflowX: 'auto' }}>
-            <Table size="small">
+            <ResponsiveTable size="small">
               <TableHead>
                 <TableRow>
                   <TableCell>Name</TableCell>
@@ -143,7 +143,7 @@ export default function DashboardPage() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </ResponsiveTable>
           </Box>
         ) : (
           <Box sx={{ p: 4, textAlign: 'center' }}>

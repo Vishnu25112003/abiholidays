@@ -17,7 +17,6 @@ import {
   Skeleton,
   Stack,
   Tab,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -38,6 +37,7 @@ import { useConfirm } from '@/context/ConfirmContext';
 import { useToast } from '@/context/ToastContext';
 import type { Enquiry, EnquiryStatus } from '@/types';
 import { formatDate, serviceLabels, statusLabels, timeAgo, whatsappLink } from '@/utils/format';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 const statuses: EnquiryStatus[] = ['NEW', 'CONTACTED', 'CONFIRMED', 'CLOSED'];
 
@@ -148,7 +148,7 @@ export default function EnquiriesPage() {
         )}
 
         <Box sx={{ overflowX: 'auto' }}>
-          <Table size="small">
+          <ResponsiveTable size="small">
             <TableHead>
               <TableRow>
                 <TableCell>Name</TableCell>
@@ -216,7 +216,7 @@ export default function EnquiriesPage() {
                 </TableRow>
               )}
             </TableBody>
-          </Table>
+          </ResponsiveTable>
         </Box>
         <TablePagination
           component="div"

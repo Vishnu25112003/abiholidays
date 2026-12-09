@@ -10,7 +10,6 @@ import {
   Skeleton,
   Stack,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -27,6 +26,7 @@ import Panel from '@/components/admin/Panel';
 import { useToast } from '@/context/ToastContext';
 import type { AdminCurrency } from '@/types';
 import { formatDate } from '@/utils/format';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 export default function CurrencyPage() {
   const queryClient = useQueryClient();
@@ -151,7 +151,7 @@ export default function CurrencyPage() {
             noPadding
           >
             <Box sx={{ overflowX: 'auto' }}>
-              <Table size="small">
+              <ResponsiveTable size="small">
                 <TableHead>
                   <TableRow>
                     <TableCell>Currency</TableCell>
@@ -173,7 +173,7 @@ export default function CurrencyPage() {
                     </TableRow>
                   )}
                 </TableBody>
-              </Table>
+              </ResponsiveTable>
             </Box>
           </Panel>
         </Stack>

@@ -13,7 +13,6 @@ import {
   Skeleton,
   Stack,
   Switch,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -33,6 +32,7 @@ import { useConfirm } from '@/context/ConfirmContext';
 import { useToast } from '@/context/ToastContext';
 import type { Tour } from '@/types';
 import { formatINR } from '@/utils/format';
+import ResponsiveTable from '@/components/admin/ResponsiveTable';
 
 const empty: TourPayload = {
   title: '',
@@ -125,7 +125,7 @@ export default function ToursPage() {
       )}
 
       <Paper variant="outlined" sx={{ borderColor: 'divider', overflowX: 'auto' }}>
-        <Table size="small">
+        <ResponsiveTable size="small">
           <TableHead>
             <TableRow>
               <TableCell>Tour</TableCell>
@@ -147,7 +147,7 @@ export default function ToursPage() {
             {q.data?.map((t) => (
               <TableRow key={t.id} hover>
                 <TableCell>
-                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: 240 }}>
+                  <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', minWidth: { sm: 240 } }}>
                     <Box
                       sx={{
                         width: 56,
@@ -216,7 +216,7 @@ export default function ToursPage() {
               </TableRow>
             )}
           </TableBody>
-        </Table>
+        </ResponsiveTable>
       </Paper>
 
       <EditDrawer
