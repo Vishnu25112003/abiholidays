@@ -126,7 +126,7 @@ export const defaultSettings = {
   enquiryPopup: {
     enabled: true,
     delaySeconds: 4,
-    showAgainAfterDays: 3,
+    showAgainAfterDays: 0,
     title: 'Plan your next holiday',
     text: 'Tell us where you would like to go, in India or abroad, and we will send you a free quote.',
   },
