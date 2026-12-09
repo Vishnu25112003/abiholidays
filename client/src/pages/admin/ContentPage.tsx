@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { stats, whyChooseUs } from '@/api/admin';
+import HeroSlidesForm from '@/components/admin/HeroSlidesForm';
 import ImageField from '@/components/admin/ImageField';
 import PageHeader from '@/components/admin/PageHeader';
 import Panel from '@/components/admin/Panel';
@@ -24,7 +25,7 @@ import type { HeadingKey, SectionKey, Stat, WhyChooseUsItem } from '@/types';
 import { FeatureIcon, featureIcons } from '@/utils/icons';
 
 const tabs = [
-  ['hero', 'Hero banner'],
+  ['hero', 'Hero slider'],
   ['about', 'About'],
   ['founder', 'Founder'],
   ['why', 'Why choose us'],
@@ -59,7 +60,7 @@ export default function ContentPage() {
         </Tabs>
       </Paper>
       <Box sx={{ maxWidth: 900 }}>
-        {tab === 'hero' && <HeroForm />}
+        {tab === 'hero' && <HeroSlidesForm />}
         {tab === 'about' && <AboutForm />}
         {tab === 'founder' && <FounderForm />}
         {tab === 'why' && (
@@ -127,73 +128,6 @@ export default function ContentPage() {
         {tab === 'popup' && <PopupForm />}
       </Box>
     </>
-  );
-}
-
-function HeroForm() {
-  const f = useSettingForm('hero', 'Hero banner saved');
-  const v = f.value;
-  return (
-    <SettingSection
-      title="Hero banner"
-      description="The first slide of the homepage slider: this photo, title, subtitle and buttons. Every active package switched to “Hero” (with a banner image) follows as its own slide."
-      isLoading={f.isLoading}
-      error={f.error}
-      dirty={f.dirty}
-      saving={f.saving}
-      onSave={f.save}
-    >
-      {v && (
-        <Stack spacing={2}>
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-            <TextField
-              label="Heading – solid words"
-              required
-              value={v.titleSolid}
-              onChange={(e) => f.set('titleSolid', e.target.value)}
-              helperText="e.g. Explore Dream"
-              {...f.err('titleSolid')}
-            />
-            <TextField
-              label="Heading – outlined word"
-              value={v.titleOutline}
-              onChange={(e) => f.set('titleOutline', e.target.value)}
-              helperText="e.g. Destination"
-            />
-          </Box>
-          <TextField
-            label="Sub-heading"
-            multiline
-            minRows={2}
-            value={v.subtitle}
-            onChange={(e) => f.set('subtitle', e.target.value)}
-          />
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-            <TextField
-              label="Main button text"
-              required
-              value={v.primaryButtonText}
-              onChange={(e) => f.set('primaryButtonText', e.target.value)}
-            />
-            <TextField
-              label="WhatsApp button text"
-              value={v.secondaryButtonText}
-              onChange={(e) => f.set('secondaryButtonText', e.target.value)}
-              helperText="Empty hides the button"
-            />
-          </Box>
-          <ImageField
-            label="Background photo"
-            value={{ url: v.backgroundImage, publicId: v.backgroundPublicId }}
-            onChange={(img) =>
-              f.setValue({ ...v, backgroundImage: img.url, backgroundPublicId: img.publicId })
-            }
-            folder="content"
-            helperText="Wide landscape photo, at least 1920 px wide. A dark overlay is added automatically."
-          />
-        </Stack>
-      )}
-    </SettingSection>
   );
 }
 

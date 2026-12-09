@@ -24,33 +24,45 @@ type Slide = {
   text?: string;
   image: string;
   to?: string;
+  /** Banner slides: main button text. */
+  button?: string;
   pkg?: PackageCard;
 };
 
-const SLIDE_MS = 6500;
-
 /**
- * Admin decides what the slider shows:
- * 1. the Hero banner from Homepage content (its photo, titles, subtitle and buttons),
- * 2. every package switched to "Hero" in Packages, in their sort order.
- * Destinations only fill in when there would be fewer than two slides.
+ * Admin decides what the slider shows (Homepage content → Hero slider):
+ * 1. the photo slides, in their order (hidden ones skipped),
+ * 2. if switched on, every package marked "Hero", in package order,
+ * capped at the chosen number of slides. Destinations only fill in when admin has no slides at all.
  */
 function pickSlides(destinations: Destination[], packages: PackageCard[], settings: SiteSettings): Slide[] {
   const { hero, general } = settings;
   const slides: Slide[] = [];
-  if (hero.backgroundImage) {
-    slides.push({
-      key: 'banner',
-      kind: 'banner',
-      name: [hero.titleSolid, hero.titleOutline].filter(Boolean).join(' '),
-      eyebrow: general.tagline || `Welcome to ${general.siteName}`,
-      title: hero.titleSolid,
-      outline: hero.titleOutline,
-      text: hero.subtitle,
-      image: hero.backgroundImage,
+  const photoSlides = (hero.slides ?? []).filter((x) => x.active && x.image);
+  // Older settings: a single background photo and no slide list.
+  if (!hero.slides?.length && hero.backgroundImage) {
+    photoSlides.push({
+      id: 'banner', image: hero.backgroundImage, imagePublicId: null, eyebrow: '', title: '', highlight: '',
+      text: '', buttonText: '', buttonLink: '', active: true,
     });
   }
-  for (const p of packages.filter((x) => x.showInHero && x.bannerImage)) {
+  for (const x of photoSlides) {
+    const title = x.title || hero.titleSolid;
+    const outline = x.title ? x.highlight : x.highlight || hero.titleOutline;
+    slides.push({
+      key: `slide-${x.id}`,
+      kind: 'banner',
+      name: [title, outline].filter(Boolean).join(' '),
+      eyebrow: x.eyebrow || general.tagline || `Welcome to ${general.siteName}`,
+      title,
+      outline,
+      text: x.text || hero.subtitle,
+      image: x.image,
+      to: x.buttonLink || '/#booking',
+      button: x.buttonText || hero.primaryButtonText || 'Book now',
+    });
+  }
+  for (const p of hero.includePackages === false ? [] : packages.filter((x) => x.showInHero && x.bannerImage)) {
     const places = p.destinations?.map((d) => d.name).join(' · ');
     slides.push({
       key: `pkg-${p.slug}`,
@@ -64,7 +76,7 @@ function pickSlides(destinations: Destination[], packages: PackageCard[], settin
       pkg: p,
     });
   }
-  if (slides.length < 2) {
+  if (slides.length === 0) {
     const used = new Set(slides.map((x) => x.name.toLowerCase()));
     const withImage = destinations.filter((d) => d.image && !used.has(d.name.toLowerCase()));
     const ordered = [...withImage.filter((d) => d.isFeatured), ...withImage.filter((d) => !d.isFeatured)];
@@ -81,7 +93,7 @@ function pickSlides(destinations: Destination[], packages: PackageCard[], settin
       });
     }
   }
-  return slides;
+  return slides.slice(0, Math.max(1, hero.maxSlides || 6));
 }
 
 export default function HomeHero({
@@ -103,12 +115,13 @@ export default function HomeHero({
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const count = slides.length;
+  const SLIDE_MS = Math.min(30, Math.max(3, settings.hero.intervalSeconds || 6)) * 1000;
 
   useEffect(() => {
     if (count < 2 || paused || reduced) return;
     const t = window.setTimeout(() => setIndex((i) => ((i % count) + 1) % count), SLIDE_MS);
     return () => window.clearTimeout(t);
-  }, [index, count, paused]);
+  }, [index, count, paused, reduced, SLIDE_MS]);
 
   const active = count ? index % count : 0;
   const go = (dir: 1 | -1) => setIndex((active + dir + count) % count);
@@ -124,8 +137,16 @@ export default function HomeHero({
     if (s.kind === 'banner') {
       return (
         <>
-          <Button component={RouterLink} to="/#booking" variant="contained" color="warning" size="large" sx={{ '&:hover': { bgcolor: brand.goldLight } }}>
-            {hero.primaryButtonText || 'Book now'}
+          <Button
+            {...(/^https?:\/\//.test(s.to ?? '')
+              ? { href: s.to, target: '_blank', rel: 'noopener' }
+              : { component: RouterLink, to: s.to ?? '/#booking' })}
+            variant="contained"
+            color="warning"
+            size="large"
+            sx={{ '&:hover': { bgcolor: brand.goldLight } }}
+          >
+            {s.button}
           </Button>
           {hero.secondaryButtonText && whatsapp && (
             <Button

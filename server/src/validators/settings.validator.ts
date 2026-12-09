@@ -29,6 +29,26 @@ export const settingSchemas = {
     backgroundPublicId: publicId,
     primaryButtonText: required(40),
     secondaryButtonText: text(40),
+    slides: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(40),
+          image: z.string().trim().min(1, 'Add a photo').max(1000),
+          imagePublicId: publicId,
+          eyebrow: text(80),
+          title: text(80),
+          highlight: text(60),
+          text: text(300),
+          buttonText: text(40),
+          buttonLink: text(300),
+          active: z.boolean().default(true),
+        }),
+      )
+      .max(20)
+      .default([]),
+    includePackages: z.boolean().default(true),
+    maxSlides: z.coerce.number().int().min(1).max(20).default(6),
+    intervalSeconds: z.coerce.number().int().min(3).max(30).default(6),
   }),
   about: z.object({
     title: required(120),

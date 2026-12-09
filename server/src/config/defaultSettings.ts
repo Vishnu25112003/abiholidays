@@ -23,6 +23,25 @@ export const defaultSettings = {
     backgroundPublicId: null as string | null,
     primaryButtonText: 'Book Now',
     secondaryButtonText: 'WhatsApp Us',
+    /** Photo slides managed in Admin → Homepage content → Hero banner. Empty text falls back to the fields above. */
+    slides: [] as {
+      id: string;
+      image: string;
+      imagePublicId: string | null;
+      eyebrow: string;
+      title: string;
+      highlight: string;
+      text: string;
+      buttonText: string;
+      buttonLink: string;
+      active: boolean;
+    }[],
+    /** Add packages switched to "Hero" after the photo slides. */
+    includePackages: true,
+    /** Most slides the homepage slider shows. */
+    maxSlides: 6,
+    /** Seconds each slide stays before the next one. */
+    intervalSeconds: 6,
   },
   about: {
     title: 'About ABI Holidays',

@@ -188,6 +188,10 @@ export type SiteSettings = {
     backgroundPublicId: string | null;
     primaryButtonText: string;
     secondaryButtonText: string;
+    slides: HeroSlide[];
+    includePackages: boolean;
+    maxSlides: number;
+    intervalSeconds: number;
   };
   about: {
     title: string;
@@ -225,6 +229,22 @@ export type SiteSettings = {
     title: string;
     text: string;
   };
+};
+
+/** A photo slide in the homepage hero, managed in admin. Empty text uses the hero defaults. */
+export type HeroSlide = {
+  id: string;
+  image: string;
+  imagePublicId: string | null;
+  eyebrow: string;
+  title: string;
+  /** Second line of the title, shown in gold. */
+  highlight: string;
+  text: string;
+  buttonText: string;
+  /** Where the main button goes, e.g. /destinations/kerala or /#booking. */
+  buttonLink: string;
+  active: boolean;
 };
 
 export type HeadingKey = 'packages' | 'tours' | 'vehicles' | 'whyChooseUs' | 'booking' | 'currencyConverter';
