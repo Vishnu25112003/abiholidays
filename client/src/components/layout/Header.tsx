@@ -150,14 +150,6 @@ export default function Header({ settings, overlay }: { settings: SiteSettings; 
         <Box component="nav" aria-label="Mobile" sx={{ display: 'flex', flexDirection: 'column', px: 2 }}>
           <DestinationsDrawerGroups onPick={() => setOpen(false)} />
           <Box sx={{ height: '1px', bgcolor: 'rgba(255,255,255,0.12)', my: 1.5 }} />
-          <Button
-            component={RouterLink}
-            to="/packages"
-            onClick={() => setOpen(false)}
-            sx={{ justifyContent: 'flex-start', color: '#fff', fontSize: 15, letterSpacing: '0.06em', py: 1.1, px: 1 }}
-          >
-            All packages
-          </Button>
           {navLinks.map((l) => (
             <Button
               key={l.to}

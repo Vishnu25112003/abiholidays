@@ -17,15 +17,15 @@ const outlineButton = {
 
 /** Under the hero: who we are in one line, and the company figures. */
 export function WelcomeSection({ settings, stats }: { settings: SiteSettings; stats: Stat[] }) {
-  const { hero, general } = settings;
+  const { general } = settings;
   return (
     <Box component="section" aria-labelledby="welcome-title" sx={{ bgcolor: '#fff', py: { xs: 8, md: 12 } }}>
       <Container maxWidth="md" sx={{ textAlign: 'center' }}>
         <SectionHeading
           id="welcome-title"
           eyebrow={`Welcome to ${general.siteName}`}
-          title={`${hero.titleSolid} ${hero.titleOutline}`}
-          intro={hero.subtitle}
+          title={general.tagline || general.siteName}
+          intro={general.metaDescription}
           align="center"
           sx={{ mb: 0 }}
         />

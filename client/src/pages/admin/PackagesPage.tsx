@@ -92,7 +92,7 @@ export default function PackagesPage() {
     <>
       <PageHeader
         title="Packages"
-        description="Multi-day holiday packages. Link each one to its destinations so it shows under India or International. Switch on “Hero” to lead the homepage photo slider with it."
+        description="Multi-day holiday packages. Link each one to its destinations so it shows under India or International. Switch on “Hero” to add it to the homepage photo slider (it needs a banner image)."
         actions={
           <Button variant="contained" startIcon={<AddIcon />} component={RouterLink} to="/admin/packages/new">
             New package
@@ -100,9 +100,10 @@ export default function PackagesPage() {
         }
       />
 
-      {heroCount > 3 && (
+      {heroCount > 8 && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          {heroCount} packages are marked for the hero slider. Only the first 3 (by order) lead it.
+          {heroCount} packages are in the homepage slider. It shows all of them, but fewer than 8 slides is easier for
+          visitors to take in.
         </Alert>
       )}
 

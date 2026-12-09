@@ -136,7 +136,7 @@ function HeroForm() {
   return (
     <SettingSection
       title="Hero banner"
-      description="The first thing visitors see. The 3 cards come from packages marked “Hero”."
+      description="The first slide of the homepage slider: this photo, title, subtitle and buttons. Every active package switched to “Hero” (with a banner image) follows as its own slide."
       isLoading={f.isLoading}
       error={f.error}
       dirty={f.dirty}

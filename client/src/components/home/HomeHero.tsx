@@ -1,59 +1,85 @@
 import EastIcon from '@mui/icons-material/East';
 import WestIcon from '@mui/icons-material/West';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { Box, Button, Container, IconButton, Typography } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { Eyebrow } from '@/components/common/SectionHeading';
+import { useCurrency } from '@/context/CurrencyContext';
 import { useDarkHero } from '@/context/HeroContext';
+import { usePublicUi } from '@/context/PublicUiContext';
 import { brand, fonts, labelSx, motion } from '@/theme/theme';
 import type { Destination, PackageCard, SiteSettings } from '@/types';
+import { durationLabel, whatsappLink } from '@/utils/format';
 
-type Slide = { key: string; name: string; label: string; image: string; to?: string };
+type Slide = {
+  key: string;
+  kind: 'banner' | 'package' | 'destination';
+  /** Short name for thumbnails and dots. */
+  name: string;
+  eyebrow: string;
+  title: string;
+  /** Second line of the banner title (admin "outline" title), drawn in gold. */
+  outline?: string;
+  text?: string;
+  image: string;
+  to?: string;
+  pkg?: PackageCard;
+};
 
 const SLIDE_MS = 6500;
 
 /**
- * Packages switched to "Hero" in admin lead (up to 3), then destinations with a photo:
- * featured first, then those with packages, alternating India and abroad.
+ * Admin decides what the slider shows:
+ * 1. the Hero banner from Homepage content (its photo, titles, subtitle and buttons),
+ * 2. every package switched to "Hero" in Packages, in their sort order.
+ * Destinations only fill in when there would be fewer than two slides.
  */
 function pickSlides(destinations: Destination[], packages: PackageCard[], settings: SiteSettings): Slide[] {
-  const fromPackages: Slide[] = packages
-    .filter((p) => p.showInHero && p.bannerImage)
-    .slice(0, 3)
-    .map((p) => {
-      const d = p.destinations?.[0];
-      return {
-        key: `pkg-${p.slug}`,
-        name: d?.name ?? p.title,
-        label: d?.region || p.title,
-        image: p.bannerImage!,
-        to: `/packages/${p.slug}`,
-      };
+  const { hero, general } = settings;
+  const slides: Slide[] = [];
+  if (hero.backgroundImage) {
+    slides.push({
+      key: 'banner',
+      kind: 'banner',
+      name: [hero.titleSolid, hero.titleOutline].filter(Boolean).join(' '),
+      eyebrow: general.tagline || `Welcome to ${general.siteName}`,
+      title: hero.titleSolid,
+      outline: hero.titleOutline,
+      text: hero.subtitle,
+      image: hero.backgroundImage,
     });
-  const used = new Set(fromPackages.map((s) => s.name.toLowerCase()));
-
-  const withImage = destinations.filter((d) => d.image && !used.has(d.name.toLowerCase()));
-  const ordered = [
-    ...withImage.filter((d) => d.isFeatured),
-    ...withImage.filter((d) => !d.isFeatured && d.packageCount > 0),
-    ...withImage.filter((d) => !d.isFeatured && d.packageCount === 0),
-  ];
-  // Alternate India and abroad so the slider shows both sides of the business.
-  const india = ordered.filter((d) => d.category === 'INDIA');
-  const abroad = ordered.filter((d) => d.category === 'INTERNATIONAL');
-  const mixed: Destination[] = [];
-  while (fromPackages.length + mixed.length < 6 && (india.length || abroad.length)) {
-    const next = (mixed.length % 2 === 0 ? india.shift() : abroad.shift()) ?? india.shift() ?? abroad.shift();
-    if (next) mixed.push(next);
   }
-  const slides: Slide[] = [...fromPackages, ...mixed.map((d) => ({
-    key: d.slug,
-    name: d.name,
-    label: d.region || (d.category === 'INDIA' ? 'India' : 'International'),
-    image: d.image!,
-    to: `/destinations/${d.slug}`,
-  }))];
-  if (!slides.length && settings.hero.backgroundImage) {
-    slides.push({ key: 'hero', name: settings.hero.titleOutline, label: settings.general.tagline, image: settings.hero.backgroundImage });
+  for (const p of packages.filter((x) => x.showInHero && x.bannerImage)) {
+    const places = p.destinations?.map((d) => d.name).join(' · ');
+    slides.push({
+      key: `pkg-${p.slug}`,
+      kind: 'package',
+      name: p.title,
+      eyebrow: places || p.destinations?.[0]?.region || 'Holiday package',
+      title: p.title,
+      text: p.shortDescription,
+      image: p.bannerImage!,
+      to: `/packages/${p.slug}`,
+      pkg: p,
+    });
+  }
+  if (slides.length < 2) {
+    const used = new Set(slides.map((x) => x.name.toLowerCase()));
+    const withImage = destinations.filter((d) => d.image && !used.has(d.name.toLowerCase()));
+    const ordered = [...withImage.filter((d) => d.isFeatured), ...withImage.filter((d) => !d.isFeatured)];
+    for (const d of ordered.slice(0, 5)) {
+      slides.push({
+        key: d.slug,
+        kind: 'destination',
+        name: d.name,
+        eyebrow: d.region || (d.category === 'INDIA' ? 'India' : 'International'),
+        title: d.name,
+        text: d.tagline ?? undefined,
+        image: d.image!,
+        to: `/destinations/${d.slug}`,
+      });
+    }
   }
   return slides;
 }
@@ -68,24 +94,77 @@ export default function HomeHero({
   packages: PackageCard[];
 }) {
   useDarkHero();
+  const { openEnquiry } = usePublicUi();
+  const { formatPrice } = useCurrency();
   const slides = pickSlides(destinations, packages, settings);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const reduced = useRef(
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  const [reduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const count = slides.length;
 
   useEffect(() => {
-    if (count < 2 || paused || reduced.current) return;
+    if (count < 2 || paused || reduced) return;
     const t = window.setTimeout(() => setIndex((i) => ((i % count) + 1) % count), SLIDE_MS);
     return () => window.clearTimeout(t);
   }, [index, count, paused]);
 
   const active = count ? index % count : 0;
   const go = (dir: 1 | -1) => setIndex((active + dir + count) % count);
-  const current = slides[active];
-  const { hero, general } = settings;
+  const { hero, general, contact } = settings;
+  const whatsapp = contact.whatsapp;
+
+  const actions = (s: Slide) => {
+    const ghost = {
+      color: '#fff',
+      borderColor: 'rgba(255,255,255,0.6)',
+      '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.1)' },
+    };
+    if (s.kind === 'banner') {
+      return (
+        <>
+          <Button component={RouterLink} to="/#booking" variant="contained" color="warning" size="large" sx={{ '&:hover': { bgcolor: brand.goldLight } }}>
+            {hero.primaryButtonText || 'Book now'}
+          </Button>
+          {hero.secondaryButtonText && whatsapp && (
+            <Button
+              href={whatsappLink(whatsapp, `Hi ${general.siteName}, I would like to plan a trip.`)}
+              target="_blank"
+              rel="noopener"
+              variant="outlined"
+              size="large"
+              startIcon={<WhatsAppIcon />}
+              sx={ghost}
+            >
+              {hero.secondaryButtonText}
+            </Button>
+          )}
+        </>
+      );
+    }
+    return (
+      <>
+        <Button component={RouterLink} to={s.to!} variant="contained" color="warning" size="large" sx={{ '&:hover': { bgcolor: brand.goldLight } }}>
+          {s.kind === 'package' ? 'View package' : `Explore ${s.name}`}
+        </Button>
+        <Button
+          variant="outlined"
+          size="large"
+          sx={ghost}
+          onClick={() =>
+            openEnquiry(
+              s.pkg
+                ? { serviceType: 'PACKAGE', itemTitle: s.pkg.title, packageId: s.pkg.id, destination: s.eyebrow }
+                : { serviceType: 'PACKAGE', destination: s.name },
+            )
+          }
+        >
+          {hero.primaryButtonText || 'Enquire'}
+        </Button>
+      </>
+    );
+  };
 
   return (
     <Box
@@ -98,7 +177,7 @@ export default function HomeHero({
       onBlur={() => setPaused(false)}
       sx={{
         position: 'relative',
-        minHeight: { xs: 600, md: 'max(640px, min(100svh, 860px))' },
+        minHeight: { xs: 620, md: 'max(680px, min(100svh, 880px))' },
         display: 'flex',
         alignItems: 'center',
         color: '#fff',
@@ -143,125 +222,240 @@ export default function HomeHero({
           position: 'absolute',
           inset: 0,
           zIndex: -1,
-          background:
-            'linear-gradient(180deg, rgba(14,31,51,0.55) 0%, rgba(14,31,51,0.25) 38%, rgba(14,31,51,0.35) 62%, rgba(14,31,51,0.85) 100%)',
+          background: {
+            xs: 'linear-gradient(180deg, rgba(14,31,51,0.6) 0%, rgba(14,31,51,0.45) 45%, rgba(14,31,51,0.9) 100%)',
+            md: 'linear-gradient(90deg, rgba(14,31,51,0.82) 0%, rgba(14,31,51,0.5) 50%, rgba(14,31,51,0.15) 100%), linear-gradient(180deg, rgba(14,31,51,0.5) 0%, transparent 30%, transparent 65%, rgba(14,31,51,0.8) 100%)',
+          },
         }}
       />
 
-      <Container maxWidth="lg" sx={{ textAlign: 'center', pt: { xs: 12, md: 14 }, pb: { xs: 12, md: 14 } }}>
-        <Typography id="hero-title" component="h1" sx={visuallyHidden}>
-          {general.siteName}: {hero.titleSolid} {hero.titleOutline}
-        </Typography>
-        <Typography
-          aria-hidden
-          sx={{ ...labelSx, fontSize: { xs: 12, md: 15 }, letterSpacing: { xs: '0.3em', md: '0.42em' }, color: 'rgba(255,255,255,0.88)' }}
-        >
-          Plan your next vacation in
-        </Typography>
+      <Typography id="hero-title" component="h1" sx={visuallyHidden}>
+        {general.siteName}: {hero.titleSolid} {hero.titleOutline}
+      </Typography>
 
-        {/* The place name: every slide is stacked; only the current one is visible. */}
-        <Box sx={{ display: 'grid', mt: { xs: 2, md: 2.5 } }} aria-live="polite">
-          {slides.map((s, i) => (
-            <Box
-              key={s.key}
-              aria-hidden={i !== active}
-              sx={{
-                gridArea: '1 / 1',
-                opacity: i === active ? 1 : 0,
-                transform: i === active ? 'none' : 'translateY(18px)',
-                transition: `opacity 700ms ${motion.easeOut} ${i === active ? '250ms' : '0ms'}, transform 900ms ${motion.easeOut} ${i === active ? '250ms' : '0ms'}`,
-                visibility: i === active ? 'visible' : 'hidden',
-              }}
-            >
-              <Typography
-                component="p"
+      <Container maxWidth="lg" sx={{ pt: { xs: 13, md: 12 }, pb: { xs: 17, md: 30 } }}>
+        {/* Every slide's text is stacked in one cell; only the current one is visible. */}
+        <Box sx={{ display: 'grid', maxWidth: 760 }} aria-live="polite">
+          {slides.map((s, i) => {
+            const on = i === active;
+            return (
+              <Box
+                key={s.key}
+                aria-hidden={!on}
                 sx={{
-                  fontFamily: fonts.display,
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '-0.03em',
-                  lineHeight: 0.92,
-                  fontSize: s.name.length > 12 ? { xs: 44, sm: 76, md: 112 } : { xs: 56, sm: 96, md: 148 },
-                  color: brand.offWhite,
-                  textWrap: 'balance',
-                  textShadow: '0 4px 40px rgba(14,31,51,0.35)',
+                  gridArea: '1 / 1',
+                  alignSelf: 'center',
+                  opacity: on ? 1 : 0,
+                  transform: on ? 'none' : 'translateY(18px)',
+                  transition: `opacity 700ms ${motion.easeOut} ${on ? '250ms' : '0ms'}, transform 900ms ${motion.easeOut} ${on ? '250ms' : '0ms'}`,
+                  visibility: on ? 'visible' : 'hidden',
                 }}
               >
-                {s.name}
-              </Typography>
-              <Typography sx={{ ...labelSx, mt: { xs: 1.5, md: 2 }, color: 'rgba(255,255,255,0.9)' }}>{s.label}</Typography>
-            </Box>
-          ))}
+                <Eyebrow dark>{s.eyebrow}</Eyebrow>
+                <Typography
+                  component="p"
+                  sx={{
+                    fontFamily: fonts.display,
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '-0.02em',
+                    lineHeight: 0.98,
+                    fontSize: s.title.length > 22 ? { xs: 38, sm: 56, md: 72 } : { xs: 48, sm: 72, md: 96 },
+                    mt: 2,
+                    color: brand.offWhite,
+                    textWrap: 'balance',
+                    textShadow: '0 4px 40px rgba(14,31,51,0.35)',
+                  }}
+                >
+                  {s.title}
+                  {s.outline && (
+                    <Box
+                      component="span"
+                      sx={{
+                        // Gold rather than an outline: this variable font shows its inner
+                        // contours when stroked.
+                        display: 'block',
+                        color: brand.gold,
+                      }}
+                    >
+                      {s.outline}
+                    </Box>
+                  )}
+                </Typography>
+                {s.pkg && (
+                  <Typography sx={{ ...labelSx, mt: 2.5, color: brand.goldLight, fontSize: 13 }}>
+                    {durationLabel(s.pkg.durationDays, s.pkg.durationNights)} · From {formatPrice(s.pkg.startingPrice)}
+                  </Typography>
+                )}
+                {s.text && (
+                  <Typography
+                    sx={{
+                      mt: s.pkg ? 1.5 : 2.5,
+                      fontSize: { xs: 16, md: 18 },
+                      lineHeight: 1.6,
+                      color: 'rgba(255,255,255,0.88)',
+                      maxWidth: '54ch',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {s.text}
+                  </Typography>
+                )}
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: { xs: 4, md: 5 } }}>
+                  {on && actions(s)}
+                </Box>
+              </Box>
+            );
+          })}
         </Box>
-
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'center', mt: { xs: 5, md: 7 } }}>
-          <Button
-            component={RouterLink}
-            to="/#booking"
-            variant="contained"
-            color="warning"
-            size="large"
-            sx={{ '&:hover': { bgcolor: brand.goldLight } }}
-          >
-            Plan my journey
-          </Button>
-          {current?.to && (
-            <Button
-              component={RouterLink}
-              to={current.to}
-              variant="outlined"
-              size="large"
-              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.6)', '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.1)' } }}
-            >
-              Explore {current.name}
-            </Button>
-          )}
-        </Box>
-        <Typography sx={{ ...labelSx, mt: 3, color: 'rgba(255,255,255,0.75)' }}>{general.tagline}</Typography>
       </Container>
 
       {count > 1 && (
-        <Box
-          sx={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: { xs: 20, md: 32 },
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 2,
-          }}
-        >
-          <IconButton aria-label="Previous destination" onClick={() => go(-1)} sx={heroArrow}>
-            <WestIcon fontSize="small" />
-          </IconButton>
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            {slides.map((s, i) => (
+        <>
+          {/* Desktop: every banner as a thumbnail, so all of them are visible at once. */}
+          <Box
+            sx={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              // Clear of the search bar, which overlaps the hero by 40px.
+              bottom: 76,
+              display: { xs: 'none', md: 'block' },
+            }}
+          >
+            <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
               <Box
-                key={s.key}
-                component="button"
-                type="button"
-                aria-label={`Show ${s.name}`}
-                aria-current={i === active}
-                onClick={() => setIndex(i)}
-                sx={{
-                  width: i === active ? 28 : 8,
-                  height: 8,
-                  p: 0,
-                  border: 0,
-                  borderRadius: 999,
-                  cursor: 'pointer',
-                  bgcolor: i === active ? brand.gold : 'rgba(255,255,255,0.55)',
-                  transition: `width 400ms ${motion.easeOut}, background-color 400ms ${motion.easeOut}`,
-                }}
-              />
-            ))}
+                role="tablist"
+                aria-label="Hero banners"
+                sx={{ display: 'flex', gap: 1.25, overflowX: 'auto', flex: 1, pb: 0.5, scrollbarWidth: 'none' }}
+              >
+                {slides.map((s, i) => {
+                  const on = i === active;
+                  return (
+                    <Box
+                      key={s.key}
+                      component="button"
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      aria-label={`Show ${s.name}`}
+                      onClick={() => setIndex(i)}
+                      sx={{
+                        flex: '0 0 176px',
+                        textAlign: 'left',
+                        font: 'inherit',
+                        color: '#fff',
+                        cursor: 'pointer',
+                        p: 0,
+                        border: 0,
+                        bgcolor: 'transparent',
+                        opacity: on ? 1 : 0.72,
+                        transition: `opacity 300ms ${motion.easeOut}`,
+                        '&:hover': { opacity: 1 },
+                        '&:focus-visible': { outline: `2px solid ${brand.gold}`, outlineOffset: 3 },
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          position: 'relative',
+                          height: 86,
+                          borderRadius: '8px',
+                          overflow: 'hidden',
+                          outline: on ? `2px solid ${brand.gold}` : '1px solid rgba(255,255,255,0.35)',
+                          outlineOffset: on ? 0 : -1,
+                        }}
+                      >
+                        <Box component="img" src={s.image} alt="" loading="lazy" sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />
+                        {on && !paused && !reduced && (
+                          <Box
+                            key={`bar-${index}`}
+                            aria-hidden
+                            sx={{
+                              position: 'absolute',
+                              left: 0,
+                              bottom: 0,
+                              height: 3,
+                              bgcolor: brand.gold,
+                              animation: `heroBar ${SLIDE_MS}ms linear forwards`,
+                              '@keyframes heroBar': { from: { width: '0%' }, to: { width: '100%' } },
+                            }}
+                          />
+                        )}
+                      </Box>
+                      <Box
+                        sx={{
+                          mt: 1,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          lineHeight: 1.3,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {s.name}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1, pb: 3.5 }}>
+                <IconButton aria-label="Previous banner" onClick={() => go(-1)} sx={heroArrow}>
+                  <WestIcon fontSize="small" />
+                </IconButton>
+                <IconButton aria-label="Next banner" onClick={() => go(1)} sx={heroArrow}>
+                  <EastIcon fontSize="small" />
+                </IconButton>
+              </Box>
+            </Container>
           </Box>
-          <IconButton aria-label="Next destination" onClick={() => go(1)} sx={heroArrow}>
-            <EastIcon fontSize="small" />
-          </IconButton>
-        </Box>
+
+          {/* Phones: arrows and dots. */}
+          <Box
+            sx={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 44,
+              display: { xs: 'flex', md: 'none' },
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2,
+            }}
+          >
+            <IconButton aria-label="Previous banner" onClick={() => go(-1)} sx={heroArrow}>
+              <WestIcon fontSize="small" />
+            </IconButton>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              {slides.map((s, i) => (
+                <Box
+                  key={s.key}
+                  component="button"
+                  type="button"
+                  aria-label={`Show ${s.name}`}
+                  aria-current={i === active}
+                  onClick={() => setIndex(i)}
+                  sx={{
+                    width: i === active ? 28 : 8,
+                    height: 8,
+                    p: 0,
+                    border: 0,
+                    borderRadius: 999,
+                    cursor: 'pointer',
+                    bgcolor: i === active ? brand.gold : 'rgba(255,255,255,0.55)',
+                    transition: `width 400ms ${motion.easeOut}, background-color 400ms ${motion.easeOut}`,
+                  }}
+                />
+              ))}
+            </Box>
+            <IconButton aria-label="Next banner" onClick={() => go(1)} sx={heroArrow}>
+              <EastIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        </>
       )}
     </Box>
   );
