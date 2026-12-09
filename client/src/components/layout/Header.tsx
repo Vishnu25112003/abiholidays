@@ -80,17 +80,8 @@ export default function Header({ settings, overlay }: { settings: SiteSettings; 
           maxWidth="lg"
           sx={{ display: 'flex', alignItems: 'center', gap: 2, height: HEADER_HEIGHT }}
         >
-          <Box
-            sx={{
-              bgcolor: brand.offWhite,
-              borderRadius: '6px',
-              px: 1,
-              py: 0.25,
-              display: 'flex',
-              flexShrink: 0,
-            }}
-          >
-            <BrandLogo src={general.logo} name={general.siteName} height={44} />
+          <Box sx={{ display: 'flex', flexShrink: 0 }}>
+            <BrandLogo src={general.logo} name={general.siteName} height={52} onDark />
           </Box>
 
           <Box

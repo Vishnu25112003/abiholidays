@@ -95,14 +95,12 @@ export default function AdminLayout() {
       <Box sx={{ px: 2, pt: 2, pb: 1 }}>
         <Box
           sx={{
-            bgcolor: brand.offWhite,
-            borderRadius: 1,
             py: 0.5,
             display: 'flex',
             justifyContent: 'center',
           }}
         >
-          <BrandLogo to="/admin" height={44} />
+          <BrandLogo to="/admin" height={56} onDark />
         </Box>
         <Typography
           sx={{

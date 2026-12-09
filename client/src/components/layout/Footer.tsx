@@ -102,8 +102,8 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           }}
         >
           <Box>
-            <Box sx={{ display: 'inline-flex', bgcolor: brand.offWhite, borderRadius: '6px', px: 1, py: 0.25 }}>
-              <BrandLogo src={general.logo} name={general.siteName} height={44} />
+            <Box sx={{ display: 'inline-flex' }}>
+              <BrandLogo src={general.logo} name={general.siteName} height={60} onDark />
             </Box>
             <Typography sx={{ mt: 2.5, fontSize: 14, lineHeight: 1.7, maxWidth: 320 }}>{footer.aboutText}</Typography>
             <Box sx={{ mt: 2, ml: -1 }}>
@@ -122,11 +122,6 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link component={RouterLink} to="/destinations" sx={linkSx}>
                   Destinations
-                </Link>
-              </li>
-              <li>
-                <Link component={RouterLink} to="/packages" sx={linkSx}>
-                  Packages
                 </Link>
               </li>
               {navLinks.map((l) => (
