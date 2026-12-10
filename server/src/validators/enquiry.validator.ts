@@ -64,6 +64,29 @@ export const enquiryListQuery = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+/** "a,b" or ?x=a&x=b → ['a','b']; empty → undefined. */
+const list = <T extends z.ZodType>(item: T) =>
+  z.preprocess((v) => {
+    if (v === undefined || v === null || v === '') return undefined;
+    const arr = (Array.isArray(v) ? v : [v]).flatMap((x) => String(x).split(','));
+    const clean = arr.map((x) => x.trim()).filter(Boolean);
+    return clean.length ? clean : undefined;
+  }, z.array(item).max(50).optional());
+
+export const enquiryExportQuery = z.object({
+  format: z.enum(['xlsx', 'csv']).default('xlsx'),
+  status: list(z.enum(enquiryStatuses)),
+  serviceType: list(z.enum(serviceTypes)),
+  search: z.string().trim().max(100).optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  columns: list(z.string().max(30)),
+  order: z.enum(['newest', 'oldest']).default('newest'),
+  /** Browser's Date#getTimezoneOffset(), so times show in the admin's clock. India = -330. */
+  tzOffset: z.coerce.number().int().min(-840).max(840).default(-330),
+});
+export type EnquiryExportQuery = z.infer<typeof enquiryExportQuery>;
+
 export const enquiryUpdateSchema = z
   .object({
     status: z.enum(enquiryStatuses),

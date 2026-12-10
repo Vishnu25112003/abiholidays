@@ -78,6 +78,8 @@ router.put('/currency/rates/:code', a.updateCurrencyRate);
 // ── Enquiries ──
 router.get('/enquiries', a.listEnquiries);
 router.get('/enquiries/new-count', a.countNewEnquiries);
+router.get('/enquiries/export/count', a.countEnquiryExport);
+router.get('/enquiries/export', a.exportEnquiries);
 router.get('/enquiries/:id', a.getEnquiry);
 router.patch('/enquiries/:id', a.updateEnquiry);
 router.delete('/enquiries/:id', a.deleteEnquiry);

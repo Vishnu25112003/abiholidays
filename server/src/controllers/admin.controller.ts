@@ -6,6 +6,7 @@ import * as currency from '../services/currency.service.js';
 import * as dashboard from '../services/dashboard.service.js';
 import * as destinations from '../services/destination.service.js';
 import * as enquiries from '../services/enquiry.service.js';
+import * as enquiryExport from '../services/enquiryExport.service.js';
 import { deleteImages, uploadFolders, uploadImage } from '../services/image.service.js';
 import * as packages from '../services/package.service.js';
 import * as settings from '../services/settings.service.js';
@@ -16,7 +17,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { parseId, reorderSchema } from '../validators/common.js';
 import { currencyRateSchema, currencySettingsSchema } from '../validators/content.validator.js';
 import { destinationPatchSchema, destinationSchema } from '../validators/destination.validator.js';
-import { enquiryListQuery, enquiryUpdateSchema } from '../validators/enquiry.validator.js';
+import { enquiryExportQuery, enquiryListQuery, enquiryUpdateSchema } from '../validators/enquiry.validator.js';
 import { packageFlagsSchema, packageSchema } from '../validators/package.validator.js';
 import { settingKeySchema } from '../validators/settings.validator.js';
 import { activeFlagsSchema, tourSchema, vehicleSchema } from '../validators/tour-vehicle.validator.js';
@@ -193,6 +194,32 @@ export const updateEnquiry: RequestHandler = async (req, res) => {
 export const deleteEnquiry: RequestHandler = async (req, res) => {
   await enquiries.remove(parseId(req.params));
   res.status(204).end();
+};
+export const countEnquiryExport: RequestHandler = async (req, res) => {
+  const q = enquiryExportQuery.parse(req.query);
+  res.json({ count: await enquiryExport.countForExport(q), max: enquiryExport.MAX_EXPORT_ROWS });
+};
+export const exportEnquiries: RequestHandler = async (req, res) => {
+  const q = enquiryExportQuery.parse(req.query);
+  const day = (d: Date) => new Date(d.getTime() - q.tzOffset * 60_000).toISOString().slice(0, 10);
+  const filters = [
+    `Received: ${q.from || q.to ? `${q.from ? day(q.from) : 'start'} to ${q.to ? day(q.to) : 'today'}` : 'All dates'}`,
+    `Status: ${q.status?.join(', ') || 'All'}`,
+    `Service: ${q.serviceType?.join(', ') || 'All'}`,
+    ...(q.search ? [`Search: ${q.search}`] : []),
+    `Order: ${q.order === 'oldest' ? 'Oldest first' : 'Newest first'}`,
+  ];
+  const body =
+    q.format === 'csv' ? await enquiryExport.buildCsv(q) : await enquiryExport.buildXlsx(q, filters);
+  res.setHeader(
+    'Content-Type',
+    q.format === 'csv'
+      ? 'text/csv; charset=utf-8'
+      : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  );
+  res.setHeader('Content-Disposition', `attachment; filename="${enquiryExport.fileName(q)}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(body);
 };
 export const countNewEnquiries: RequestHandler = async (_req, res) => {
   res.json({ count: await enquiries.countNew() });

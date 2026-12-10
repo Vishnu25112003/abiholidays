@@ -137,7 +137,34 @@ export type EnquiryFilters = {
   page: number;
   pageSize: number;
 };
+export type EnquiryExportOptions = {
+  format: 'xlsx' | 'csv';
+  status: string[];
+  serviceType: string[];
+  search?: string;
+  from?: string;
+  to?: string;
+  columns: string[];
+  order: 'newest' | 'oldest';
+  tzOffset: number;
+};
+const exportParams = (o: Partial<EnquiryExportOptions>) => ({
+  ...o,
+  status: o.status?.join(',') || undefined,
+  serviceType: o.serviceType?.join(',') || undefined,
+  columns: o.columns?.join(',') || undefined,
+});
+
 export const enquiries = {
+  exportCount: (o: Omit<EnquiryExportOptions, 'format' | 'columns' | 'order'>) =>
+    get<{ count: number; max: number }>('/admin/enquiries/export/count', exportParams(o)),
+  /** Downloads the file; the name comes from the server (abi-holidays-enquiries-YYYY-MM-DD.xlsx). */
+  exportFile: async (o: EnquiryExportOptions) => {
+    const res = await api.get<Blob>('/admin/enquiries/export', { params: exportParams(o), responseType: 'blob' });
+    const cd = String(res.headers['content-disposition'] ?? '');
+    const fileName = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? `enquiries.${o.format}`;
+    return { blob: res.data, fileName };
+  },
   list: (f: EnquiryFilters) => get<Paged<Enquiry>>('/admin/enquiries', f),
   get: (id: number) => get<Enquiry>(`/admin/enquiries/${id}`),
   newCount: () => get<{ count: number }>('/admin/enquiries/new-count').then((r) => r.count),

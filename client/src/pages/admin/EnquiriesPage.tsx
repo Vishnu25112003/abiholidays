@@ -2,6 +2,7 @@ import CallOutlinedIcon from '@mui/icons-material/CallOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import {
@@ -31,6 +32,7 @@ import { useEffect, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { enquiries } from '@/api/admin';
 import { errorMessage } from '@/api/client';
+import ExportEnquiriesDialog from '@/components/admin/ExportEnquiriesDialog';
 import PageHeader from '@/components/admin/PageHeader';
 import StatusChip from '@/components/admin/StatusChip';
 import { useConfirm } from '@/context/ConfirmContext';
@@ -50,6 +52,7 @@ export default function EnquiriesPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
+  const [exportOpen, setExportOpen] = useState(false);
 
   // Debounce the search box.
   useEffect(() => {
@@ -85,6 +88,16 @@ export default function EnquiriesPage() {
       <PageHeader
         title="Enquiries"
         description="Every enquiry from the website arrives here. Open one to call, WhatsApp or email the traveller and track its status."
+        actions={
+          <Button variant="contained" startIcon={<FileDownloadOutlinedIcon />} onClick={() => setExportOpen(true)}>
+            Export to Excel
+          </Button>
+        }
+      />
+      <ExportEnquiriesDialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        initial={{ status, serviceType, search }}
       />
 
       <Paper variant="outlined" sx={{ borderColor: 'divider' }}>
