@@ -114,7 +114,7 @@ export default function Header({ settings, overlay }: { settings: SiteSettings; 
               color="warning"
               sx={{ display: { xs: 'none', sm: 'inline-flex' }, '&:hover': { bgcolor: brand.goldLight } }}
             >
-              Enquire
+              Plan my journey
             </Button>
             <IconButton
               onClick={() => setOpen(true)}
@@ -159,7 +159,7 @@ export default function Header({ settings, overlay }: { settings: SiteSettings; 
         </Box>
         <Box sx={{ p: 3, display: 'grid', gap: 1.5 }}>
           <Button component={RouterLink} to="/#booking" onClick={() => setOpen(false)} variant="contained" color="warning">
-            Enquire
+            Plan my journey
           </Button>
           {contact.whatsapp && (
             <Button

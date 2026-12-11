@@ -247,18 +247,40 @@ export function DestinationsMegaMenu({ light }: { light: boolean }) {
   );
 }
 
-export const navButtonSx = (light: boolean, active = false) =>
-  ({
+export const navButtonSx = (light: boolean, active = false) => {
+  const accent = light ? brand.goldLight : brand.goldDark;
+  return {
     color: light ? '#fff' : brand.navyDark,
     fontSize: 12.5,
     letterSpacing: '0.12em',
     px: 1.5,
     py: 1,
-    borderRadius: 999,
+    borderRadius: 0,
     position: 'relative',
-    ...(active && { color: light ? brand.goldLight : brand.goldDark }),
-    '&:hover': { bgcolor: light ? 'rgba(255,255,255,0.1)' : 'rgba(19,40,64,0.06)', color: light ? brand.goldLight : brand.goldDark },
-  }) as const;
+    transition: `color 200ms ${motion.easeOut}`,
+    // Gold underline that grows from the centre on hover / focus and stays on the current page.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      left: 12,
+      right: 12,
+      bottom: 4,
+      height: '2px',
+      borderRadius: 2,
+      bgcolor: accent,
+      transform: active ? 'scaleX(1)' : 'scaleX(0)',
+      transformOrigin: 'center',
+      transition: `transform 260ms ${motion.easeOut}`,
+    },
+    ...(active && { color: accent }),
+    '&:hover, &.Mui-focusVisible': {
+      bgcolor: 'transparent',
+      color: accent,
+      '&::after': { transform: 'scaleX(1)' },
+    },
+    '@media (prefers-reduced-motion: reduce)': { '&::after': { transition: 'none' } },
+  } as const;
+};
 
 /** Destinations in the mobile drawer: two groups that open and close. */
 export function DestinationsDrawerGroups({ onPick }: { onPick: () => void }) {

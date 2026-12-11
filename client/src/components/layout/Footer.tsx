@@ -7,7 +7,7 @@ import { brand, fonts, labelSx } from '@/theme/theme';
 import type { SiteSettings } from '@/types';
 import { whatsappLink } from '@/utils/format';
 import BrandLogo from './BrandLogo';
-import { navLinks, telHref } from './navLinks';
+import { footerLinks, telHref } from './navLinks';
 import SocialLinks from './SocialLinks';
 
 const heading = { fontFamily: fonts.display, color: '#fff', fontWeight: 600, fontSize: 15, mb: 2 } as const;
@@ -124,7 +124,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                   Destinations
                 </Link>
               </li>
-              {navLinks.map((l) => (
+              {footerLinks.map((l) => (
                 <li key={l.to}>
                   <Link component={RouterLink} to={l.to} sx={linkSx}>
                     {l.label}
