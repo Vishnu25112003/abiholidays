@@ -25,7 +25,6 @@ const serviceOptions: { value: ServiceType; label: string }[] = [
   { value: 'PACKAGE', label: 'Holiday package' },
   { value: 'TOUR', label: 'Day tour' },
   { value: 'VEHICLE', label: 'Vehicle hire' },
-  { value: 'FLIGHT', label: 'Flight tickets' },
   { value: 'HOTEL', label: 'Hotel booking' },
   { value: 'GENERAL', label: 'Something else' },
 ];
@@ -196,7 +195,7 @@ export default function EnquiryForm({
               helperText={errors.travelFrom}
             />
             <TextField
-              label={serviceType === 'FLIGHT' || serviceType === 'PACKAGE' ? 'Return date' : 'To date'}
+              label={serviceType === 'PACKAGE' ? 'Return date' : 'To date'}
               type="date"
               value={values.travelTo}
               onChange={set('travelTo')}

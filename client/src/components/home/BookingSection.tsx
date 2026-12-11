@@ -1,4 +1,3 @@
-import AirplaneTicketOutlinedIcon from '@mui/icons-material/AirplaneTicketOutlined';
 import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import HikingOutlinedIcon from '@mui/icons-material/HikingOutlined';
@@ -21,7 +20,6 @@ const tabs: { value: ServiceType; label: string; icon: ReactNode }[] = [
   { value: 'PACKAGE', label: 'Holiday', icon: <TravelExploreIcon /> },
   { value: 'TOUR', label: 'Day tour', icon: <HikingOutlinedIcon /> },
   { value: 'VEHICLE', label: 'Vehicle', icon: <DirectionsCarOutlinedIcon /> },
-  { value: 'FLIGHT', label: 'Flight', icon: <AirplaneTicketOutlinedIcon /> },
   { value: 'HOTEL', label: 'Hotel', icon: <HotelOutlinedIcon /> },
 ];
 
