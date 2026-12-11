@@ -27,8 +27,6 @@ router.get('/sitemap.xml', async (_req, res) => {
     { loc: `${base}/`, priority: '1.0' },
     { loc: `${base}/destinations`, priority: '0.9' },
     { loc: `${base}/packages`, priority: '0.9' },
-    { loc: `${base}/tours`, priority: '0.8' },
-    { loc: `${base}/vehicles`, priority: '0.8' },
     ...destinations.map((d) => ({ loc: `${base}/destinations/${d.slug}`, priority: '0.8' })),
     ...packages.map((p) => ({
       loc: `${base}/packages/${p.slug}`,

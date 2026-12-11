@@ -11,8 +11,6 @@ const DestinationsPage = lazy(() => import('@/pages/public/DestinationsPage'));
 const DestinationDetailPage = lazy(() => import('@/pages/public/DestinationDetailPage'));
 const PackagesPage = lazy(() => import('@/pages/public/PackagesPage'));
 const PackageDetailPage = lazy(() => import('@/pages/public/PackageDetailPage'));
-const ToursPage = lazy(() => import('@/pages/public/ToursPage'));
-const VehiclesPage = lazy(() => import('@/pages/public/VehiclesPage'));
 
 export default function AppRoutes() {
   return (
@@ -42,22 +40,6 @@ export default function AppRoutes() {
             element={
               <Suspense fallback={<RouteLoader />}>
                 <PackagesPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="tours"
-            element={
-              <Suspense fallback={<RouteLoader />}>
-                <ToursPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="vehicles"
-            element={
-              <Suspense fallback={<RouteLoader />}>
-                <VehiclesPage />
               </Suspense>
             }
           />

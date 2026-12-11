@@ -8,8 +8,6 @@ router.get('/site', c.getSite);
 router.get('/settings', c.getSettings);
 router.get('/packages', c.listPackages);
 router.get('/packages/:slug', c.getPackage);
-router.get('/tours', c.listTours);
-router.get('/vehicles', c.listVehicles);
 router.get('/destinations', c.listDestinations);
 router.get('/destinations/:slug', c.getDestination);
 router.get('/why-choose-us', c.listWhyChooseUs);

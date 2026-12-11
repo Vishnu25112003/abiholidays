@@ -43,8 +43,6 @@ export default function DashboardPage() {
       value: counts && `${counts.activePackages} / ${counts.packages}`,
       to: '/admin/packages',
     },
-    { label: 'Tours', value: counts?.tours, to: '/admin/tours' },
-    { label: 'Vehicles', value: counts?.vehicles, to: '/admin/vehicles' },
   ];
 
   return (
@@ -66,7 +64,7 @@ export default function DashboardPage() {
       )}
 
       <Box
-        sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' }, mb: 3 }}
+        sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(2, 1fr)' }, mb: 3 }}
       >
         {tiles.map((t) => (
           <Paper

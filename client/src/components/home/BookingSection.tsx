@@ -1,6 +1,4 @@
-import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import HikingOutlinedIcon from '@mui/icons-material/HikingOutlined';
 import HotelOutlinedIcon from '@mui/icons-material/HotelOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
@@ -18,8 +16,6 @@ import { whatsappLink } from '@/utils/format';
 
 const tabs: { value: ServiceType; label: string; icon: ReactNode }[] = [
   { value: 'PACKAGE', label: 'Holiday', icon: <TravelExploreIcon /> },
-  { value: 'TOUR', label: 'Day tour', icon: <HikingOutlinedIcon /> },
-  { value: 'VEHICLE', label: 'Vehicle', icon: <DirectionsCarOutlinedIcon /> },
   { value: 'HOTEL', label: 'Hotel', icon: <HotelOutlinedIcon /> },
 ];
 

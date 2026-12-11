@@ -16,8 +16,6 @@ import PackageFormPage from './PackageFormPage';
 import PackagesPage from './PackagesPage';
 import ProfilePage from './ProfilePage';
 import SiteSettingsPage from './SiteSettingsPage';
-import ToursPage from './ToursPage';
-import VehiclesPage from './VehiclesPage';
 
 /** Everything under /admin. Loaded as a separate bundle. */
 export default function AdminApp() {
@@ -33,8 +31,6 @@ export default function AdminApp() {
             <Route path="packages" element={<PackagesPage />} />
             <Route path="packages/new" element={<PackageFormPage />} />
             <Route path="packages/:id" element={<PackageFormPage />} />
-            <Route path="tours" element={<ToursPage />} />
-            <Route path="vehicles" element={<VehiclesPage />} />
             <Route path="destinations" element={<DestinationsPage />} />
             <Route path="content" element={<ContentPage />} />
             <Route path="contact" element={<ContactPage />} />

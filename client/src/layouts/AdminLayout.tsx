@@ -2,9 +2,7 @@ import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import CurrencyExchangeIcon from '@mui/icons-material/CurrencyExchange';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
-import HikingOutlinedIcon from '@mui/icons-material/HikingOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -74,8 +72,6 @@ export default function AdminLayout() {
       title: 'Products',
       items: [
         { to: '/admin/packages', label: 'Packages', icon: <TravelExploreIcon /> },
-        { to: '/admin/tours', label: 'Tours', icon: <HikingOutlinedIcon /> },
-        { to: '/admin/vehicles', label: 'Vehicles', icon: <DirectionsCarOutlinedIcon /> },
         { to: '/admin/destinations', label: 'Destinations', icon: <PlaceOutlinedIcon /> },
       ],
     },

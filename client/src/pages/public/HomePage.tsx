@@ -2,7 +2,7 @@ import BookingSection from '@/components/home/BookingSection';
 import ConverterSection from '@/components/home/ConverterSection';
 import HomeHero from '@/components/home/HomeHero';
 import { GroupDeparturesSection, TopDestinationsSection, WelcomeSection } from '@/components/home/HomeSections';
-import { PackagesSection, ToursSection, VehiclesSection } from '@/components/home/ProductSections';
+import { PackagesSection } from '@/components/home/ProductSections';
 import SearchBar from '@/components/home/SearchBar';
 import {
   AboutSection,
@@ -12,13 +12,11 @@ import {
   WhyChooseUsSection,
 } from '@/components/home/StorySections';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { usePackages, useSite, useTours, useVehicles } from '@/hooks/usePublicData';
+import { usePackages, useSite } from '@/hooks/usePublicData';
 
 export default function HomePage() {
   const site = useSite();
   const packages = usePackages();
-  const tours = useTours();
-  const vehicles = useVehicles();
   const settings = site.data!.settings; // PublicLayout renders pages only after the site data loads
   const { stats, whyChooseUs, destinations } = site.data!;
   const on = settings.sections;
@@ -42,11 +40,9 @@ export default function HomePage() {
       <TopDestinationsSection destinations={destinations} />
       {on.packages && <PackagesSection packages={pkgs} heading={h.packages} />}
       {on.whyChooseUs && <WhyChooseUsSection items={whyChooseUs} heading={h.whyChooseUs} />}
-      {on.tours && <ToursSection tours={tours.data ?? []} heading={h.tours} />}
       {on.about && <AboutSection about={settings.about} />}
       {on.founder && <FounderSection founder={settings.founder} />}
       {on.missionVision && <MissionVisionSection data={settings.missionVision} />}
-      {on.vehicles && <VehiclesSection vehicles={vehicles.data ?? []} heading={h.vehicles} />}
       {on.cta && (
         <CtaSection
           cta={settings.cta}

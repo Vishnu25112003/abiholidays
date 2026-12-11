@@ -36,21 +36,6 @@ router.put('/packages/:id', a.updatePackage);
 router.patch('/packages/:id', a.patchPackage);
 router.delete('/packages/:id', a.deletePackage);
 
-// ── Tours ──
-router.get('/tours', a.listTours);
-router.post('/tours', a.createTour);
-router.get('/tours/:id', a.getTour);
-router.put('/tours/:id', a.updateTour);
-router.patch('/tours/:id', a.patchTour);
-router.delete('/tours/:id', a.deleteTour);
-
-// ── Vehicles ──
-router.get('/vehicles', a.listVehicles);
-router.post('/vehicles', a.createVehicle);
-router.get('/vehicles/:id', a.getVehicle);
-router.put('/vehicles/:id', a.updateVehicle);
-router.patch('/vehicles/:id', a.patchVehicle);
-router.delete('/vehicles/:id', a.deleteVehicle);
 
 // ── Simple lists ──
 router.use('/why-choose-us', a.listRouter(whyChooseUsService, whyChooseUsSchema));

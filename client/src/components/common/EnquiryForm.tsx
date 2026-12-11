@@ -23,8 +23,6 @@ export type EnquiryPreset = {
 
 const serviceOptions: { value: ServiceType; label: string }[] = [
   { value: 'PACKAGE', label: 'Holiday package' },
-  { value: 'TOUR', label: 'Day tour' },
-  { value: 'VEHICLE', label: 'Vehicle hire' },
   { value: 'HOTEL', label: 'Hotel booking' },
   { value: 'GENERAL', label: 'Something else' },
 ];

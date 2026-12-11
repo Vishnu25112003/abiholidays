@@ -12,8 +12,6 @@ export const navLinks = [
 /** Footer "Explore" list: the header links plus pages kept out of the navbar. */
 export const footerLinks = [
   navLinks[0],
-  { label: 'Tours', to: '/tours' },
-  { label: 'Vehicles', to: '/vehicles' },
   ...navLinks.slice(1),
 ];
 
